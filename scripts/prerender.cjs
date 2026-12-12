@@ -7,7 +7,7 @@
 // right information without running JavaScript. It also generates
 // sitemap.xml from the same data.
 //
-// Page data lives in src/data/pages.json and src/data/services.json, which
+// Page data lives in src/data/pages.json, services.json and projects.json, which
 // the React app reads too (src/components/Seo.js), so they never drift.
 
 const fs = require("fs");
@@ -17,6 +17,7 @@ const SITE = "https://voithobyrgh.com";
 const BUILD = path.join(__dirname, "..", "build");
 const PAGES = require("../src/data/pages.json");
 const SERVICES = require("../src/data/services.json");
+const PROJECTS = require("../src/data/projects.json");
 
 const escAttr = (s) =>
   String(s)
@@ -74,6 +75,33 @@ function serviceJsonLd(s) {
   ];
 }
 
+function projectJsonLd(p) {
+  const url = `${SITE}/work/${p.slug}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: p.h1,
+      headline: p.h1,
+      description: p.description,
+      url,
+      image: `${SITE}${p.ogImage}`,
+      genre: p.eyebrow,
+      creator: BUSINESS,
+      locationCreated: { "@type": "Country", name: "Cyprus" },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Portfolio", item: `${SITE}/portfolio` },
+        { "@type": "ListItem", position: 3, name: p.h1, item: url },
+      ],
+    },
+  ];
+}
+
 const routes = [
   ...PAGES.map((p) => ({ ...p, jsonld: [] })),
   ...SERVICES.map((s) => ({
@@ -83,6 +111,14 @@ const routes = [
     ogImage: s.ogImage,
     priority: "0.9",
     jsonld: serviceJsonLd(s),
+  })),
+  ...PROJECTS.map((p) => ({
+    path: `/work/${p.slug}`,
+    title: p.title,
+    description: p.description,
+    ogImage: p.ogImage,
+    priority: "0.7",
+    jsonld: projectJsonLd(p),
   })),
 ];
 
