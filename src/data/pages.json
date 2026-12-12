@@ -1,0 +1,23 @@
+[
+  {
+    "path": "/",
+    "title": "VoithóByRGH · Photography & Cinematic Films in Paphos, Cyprus",
+    "description": "Editorial photography, drone and cinematic films for brands, people, real estate and automotive across Cyprus. Based in Paphos — check availability.",
+    "ogImage": "/og-image.jpg",
+    "priority": "1.0"
+  },
+  {
+    "path": "/photography",
+    "title": "Photography · VoithóByRGH — Portraits, Spaces & Automotive in Cyprus",
+    "description": "Editorial photography in Paphos and across Cyprus: natural portraits and family sessions, villa and venue aerials, and automotive and product photography.",
+    "ogImage": "/og/portraits.jpg",
+    "priority": "0.9"
+  },
+  {
+    "path": "/portfolio",
+    "title": "Portfolio · VoithóByRGH — Films & Photography in Cyprus",
+    "description": "Selected films and photography by VoithóByRGH: promo films, portraits, villa and venue aerials, and automotive work from across Cyprus.",
+    "ogImage": "/og/automotive.jpg",
+    "priority": "0.8"
+  }
+]

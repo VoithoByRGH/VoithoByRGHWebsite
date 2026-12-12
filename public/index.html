@@ -40,22 +40,75 @@
 
     <!-- JSON-LD (LocalBusiness schema) -->
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": "https://voithobyrgh.com/#business",
+  "name": "VoithóByRGH",
+  "url": "https://voithobyrgh.com/",
+  "logo": "https://voithobyrgh.com/VoithoLOGOv2blk.png",
+  "image": "https://voithobyrgh.com/og-image.jpg",
+  "email": "info@voithobyrgh.com",
+  "description": "Editorial photography, drone and cinematic films in Cyprus for brands, people, real estate, automotive and spaces.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Paphos",
+    "addressCountry": "CY"
+  },
+  "areaServed": {
+    "@type": "Country",
+    "name": "Cyprus"
+  },
+  "sameAs": [
+    "https://instagram.com/voithobyrgh"
+  ],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Photography & film services",
+    "itemListElement": [
       {
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "name": "VoithóByRGH",
-        "url": "https://voithobyrgh.com/",
-        "image": "https://voithobyrgh.com/og-image.jpg",
-        "email": "info@voithobyrgh.com",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Paphos",
-          "addressCountry": "CY"
-        },
-        "areaServed": "Cyprus",
-        "sameAs": ["https://instagram.com/voithobyrgh"],
-        "description": "Editorial photography and cinematic films in Cyprus for brands, people, automotive, and spaces."
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Drone Photography & Videography in Cyprus",
+          "url": "https://voithobyrgh.com/drone-photography-cyprus"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Real Estate & Villa Photography in Paphos",
+          "url": "https://voithobyrgh.com/real-estate-photography-paphos"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Car & Automotive Photography in Cyprus",
+          "url": "https://voithobyrgh.com/car-photography-cyprus"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Family & Portrait Photographer in Paphos",
+          "url": "https://voithobyrgh.com/family-portrait-photographer-paphos"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Promo Videos for Businesses in Cyprus",
+          "url": "https://voithobyrgh.com/promo-videos-cyprus"
+        }
       }
+    ]
+  }
+}
     </script>
 
     <!-- Manifest + Icons -->

@@ -3,49 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Seo from "../components/Seo";
-
-/* ========== Auto-import Objects (CRA / react-scripts) ========== */
-function importAll(ctx) {
-  return ctx
-    .keys()
-    .sort()
-    .map((k) => {
-      const mod = ctx(k);
-      return mod?.default ?? mod;
-    });
-}
-
-const OBJECTS_IMAGES = importAll(
-  require.context("../assets/objects", false, /\.(jpe?g|png|webp)$/)
-);
-
-/* ========== Image descriptions (alt text) ========== */
-// Keyed by file name, so they also match the hashed URLs of bundled images
-// (e.g. /static/media/ROB01108.3f2a1c.jpg).
-const ALT_TEXT = {
-  ROB00664: "Mother crouching with her toddler on a lamp-lit street at night",
-  ROB00675: "Mother holding her baby son in front of a lit Christmas tree",
-  ROB00688: "Toddler gazing up in wonder at festive lights at night",
-  ROB04863: "Black-and-white overhead portrait of a baby floating in water",
-  ROB09388: "Young family on the coast at sunset with a shipwreck behind them",
-  "lchateau-drone-01":
-    "Top-down aerial view of the L'Chateau villa, pool, gardens and courtyard",
-  "lchateau-drone-02":
-    "Aerial view of the L'Chateau villa and grounds against rolling hills",
-  ROB01108: "Classic hatchback parked under a petrol station canopy at night",
-  ROB01119: "Classic hatchback beneath a red-lit petrol station canopy at night",
-  ROB01186: "Classic car on a dirt road under a single streetlight at night",
-  ROB01192: "Low-angle detail of a classic car's front end in long grass at night",
-  ROB06081: "Grey Ferrari supercar parked on a palm-lined street by the town hall",
-  ROB06089: "Front three-quarter view of a grey Ferrari supercar under palm trees",
-  ROB06101: "Close-up of a grey Ferrari's bonnet vents and headlight",
-  ROB06102: "Grey Ferrari supercar on a palm-lined seafront promenade",
-};
-
-function altFor(src, sectionTitle) {
-  const name = String(src).split("/").pop().split(".")[0];
-  return ALT_TEXT[name] || `${sectionTitle} photograph by VoithóByRGH`;
-}
+import { PEOPLE, SPACES, OBJECTS } from "../data/images";
 
 /* ========== Local Shared UI ========== */
 function Section({ id, children, className = "" }) {
@@ -83,19 +41,6 @@ function Heading({ eyebrow, title, subtitle }) {
 /* ========== Content Data ========== */
 const PLACEHOLDER_COUNT = 8;
 
-const PEOPLE_IMAGES = [
-  "/photos/people/ROB00675.jpg",
-  "/photos/people/ROB00664.jpg",
-  "/photos/people/ROB09388.jpg",
-  "/photos/people/ROB00688.jpg",
-  "/photos/people/ROB04863.jpg",
-];
-
-const SPACES_IMAGES = [
-  "/photos/spaces/lchateau-drone-01.jpg",
-  "/photos/spaces/lchateau-drone-02.jpg",
-];
-
 const PHOTO_SECTIONS = [
   {
     id: "people",
@@ -112,7 +57,9 @@ const PHOTO_SECTIONS = [
     ],
     deliverables:
       "A refined set ready for websites, press, social media, and print — built to elevate how you’re perceived.",
-    images: PEOPLE_IMAGES,
+    images: PEOPLE,
+    service: "/family-portrait-photographer-paphos",
+    serviceLabel: "Family & portrait photography in Paphos",
   },
   {
     id: "spaces",
@@ -129,7 +76,9 @@ const PHOTO_SECTIONS = [
     ],
     deliverables:
       "A cohesive gallery that makes the space feel worth the price before anyone steps inside.",
-    images: SPACES_IMAGES,
+    images: SPACES,
+    service: "/real-estate-photography-paphos",
+    serviceLabel: "Real estate & villa photography",
   },
   {
     id: "objects",
@@ -147,7 +96,9 @@ const PHOTO_SECTIONS = [
     ],
     deliverables:
       "Images that make the object feel premium and remove hesitation from the buyer.",
-    images: OBJECTS_IMAGES,
+    images: OBJECTS,
+    service: "/car-photography-cyprus",
+    serviceLabel: "Car & automotive photography",
   },
 ];
 
@@ -213,7 +164,8 @@ function PlaceholderCard({ label }) {
   );
 }
 
-function PhotoCard({ src, alt, onOpen }) {
+function PhotoCard({ image, onOpen }) {
+  const { thumb, alt } = image;
   return (
     <motion.button
       type="button"
@@ -225,8 +177,9 @@ function PhotoCard({ src, alt, onOpen }) {
     >
       <div className="aspect-[4/5] w-full overflow-hidden">
         <img
-          src={src}
+          src={thumb}
           alt={alt}
+          decoding="async"
           loading="lazy"
           className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
         />
@@ -376,9 +329,7 @@ export default function Photography() {
   const lightboxImages = useMemo(() => {
     const out = [];
     visibleSections.forEach((sec) => {
-      (sec.images || []).forEach((src) =>
-        out.push({ src, alt: altFor(src, sec.title) })
-      );
+      (sec.images || []).forEach((img) => out.push(img));
     });
     return out;
   }, [visibleSections]);
@@ -420,11 +371,7 @@ export default function Photography() {
 
   return (
     <main className="min-h-screen bg-black text-white overflow-x-hidden">
-      <Seo
-        path="/photography"
-        title="Photography · VoithóByRGH — Portraits, Spaces & Automotive in Cyprus"
-        description="Editorial photography in Paphos and across Cyprus: natural portraits and family sessions, villa and venue aerials, and automotive and product photography."
-      />
+      <Seo path="/photography" />
       <Lightbox
         isOpen={lightboxOpen}
         images={lightboxImages}
@@ -567,12 +514,12 @@ export default function Photography() {
                     Showing{" "}
                     <span className="text-gray-200 font-medium">
                       {showAllObjects
-                        ? OBJECTS_IMAGES.length
-                        : Math.min(16, OBJECTS_IMAGES.length)}
+                        ? OBJECTS.length
+                        : Math.min(16, OBJECTS.length)}
                     </span>{" "}
                     of{" "}
                     <span className="text-gray-200 font-medium">
-                      {OBJECTS_IMAGES.length}
+                      {OBJECTS.length}
                     </span>
                   </div>
 
@@ -591,11 +538,10 @@ export default function Photography() {
                 variants={gridStagger}
               >
                 {sec.images?.length
-                  ? sec.images.map((src, i) => (
+                  ? sec.images.map((img, i) => (
                       <PhotoCard
                         key={`${sec.id}-${i}`}
-                        src={src}
-                        alt={altFor(src, sec.title)}
+                        image={img}
                         onOpen={() => openFromSection(sec.id, i)}
                       />
                     ))
@@ -608,9 +554,18 @@ export default function Photography() {
               </motion.div>
 
               <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-white/50">
-                <span className="leading-relaxed">
-                  Need something specific? Tell me what you’re building.
-                </span>
+                {sec.service ? (
+                  <Link
+                    to={sec.service}
+                    className="leading-relaxed text-white/70 hover:text-white underline underline-offset-4"
+                  >
+                    {sec.serviceLabel} — how it works →
+                  </Link>
+                ) : (
+                  <span className="leading-relaxed">
+                    Need something specific? Tell me what you’re building.
+                  </span>
+                )}
                 <Link
                   to="/portfolio"
                   className="hover:text-white transition self-start sm:self-auto whitespace-nowrap"

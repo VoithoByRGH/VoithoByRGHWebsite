@@ -14,6 +14,8 @@ import { HelmetProvider } from "react-helmet-async";
 import SnowOverlay from "./components/SnowOverlay";
 import Seo from "./components/Seo";
 import Photography from "./pages/Photography";
+import ServicePage from "./pages/ServicePage";
+import SERVICE_PAGES from "./data/services.json";
 import objectsCover from "./assets/objects/ROB06102.jpg";
 
 /* ========== Shared UI ========== */
@@ -67,18 +69,21 @@ const fadeUp = {
 const SERVICES = [
   {
     title: "Aerial / Drone",
+    link: "/drone-photography-cyprus",
     desc: "Beautiful, stable aerials for property, tourism, and social assets.",
     bullets: ["3–5 hero shots", "Reels-ready clips", "Construction progress"],
     tag: "Aerial",
   },
   {
     title: "Real Estate",
+    link: "/real-estate-photography-paphos",
     desc: "Fast-turnaround property walk-throughs and reels that convert viewings.",
     bullets: ["1–2 minute showcase", "Drone add-on", "Photo bundles"],
     tag: "Property",
   },
   {
     title: "Construction Updates",
+    link: "/drone-photography-cyprus",
     desc: "Monthly visual progress for developers and clients — the simplest way to document milestones.",
     bullets: [
       "5–10 shots monthly",
@@ -89,12 +94,14 @@ const SERVICES = [
   },
   {
     title: "Local Business Promos",
+    link: "/promo-videos-cyprus",
     desc: "Snackable promos for cafes, gyms, schools, and brands — designed for social impact.",
     bullets: ["30–60s edits", "9:16 + 16:9 delivery", "On-brand music"],
     tag: "Social",
   },
   {
     title: "Photography",
+    link: "/photography",
     desc: "Editorial-style photography for brands, people, and automotive — composed with intent and finished with restraint.",
     bullets: ["Web, social & print-ready delivery"],
     tag: "Editorial",
@@ -149,16 +156,19 @@ function useAnchorNavigation() {
 }
 
 function ScrollToHash() {
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
 
   useEffect(() => {
-    if (!hash) return;
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
     const t = setTimeout(() => {
       const el = document.querySelector(hash);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 60);
     return () => clearTimeout(t);
-  }, [hash]);
+  }, [hash, pathname]);
 
   return null;
 }
@@ -322,6 +332,25 @@ function Layout({ children }) {
       {children}
 
       <footer className="py-10 bg-gradient-to-t from-black via-black to-black/90">
+        <Section className="pb-8 mb-8 border-b border-white/10">
+          <div className="text-xs uppercase tracking-widest text-white/40 mb-3">
+            Services in Cyprus
+          </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70">
+            {SERVICE_PAGES.map((sp) => (
+              <li key={sp.slug}>
+                <Link to={`/${sp.slug}`} className="hover:text-white hover:underline">
+                  {sp.nav}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/photography" className="hover:text-white hover:underline">
+                Photography
+              </Link>
+            </li>
+          </ul>
+        </Section>
         <Section className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
           <div className="flex items-center gap-3">
             <img
@@ -360,11 +389,7 @@ function Layout({ children }) {
 function Home() {
   return (
     <>
-      <Seo
-        path="/"
-        title="VoithóByRGH · Photography & Cinematic Films in Paphos, Cyprus"
-        description="Editorial photography, drone and cinematic films for brands, people, real estate and automotive across Cyprus. Based in Paphos — check availability."
-      />
+      <Seo path="/" />
       {/* HERO */}
       <section
         id="top"
@@ -471,6 +496,14 @@ function Home() {
                   </li>
                 ))}
               </ul>
+              {s.link ? (
+                <Link
+                  to={s.link}
+                  className="mt-5 inline-block text-sm text-white/80 underline underline-offset-4 hover:text-white"
+                >
+                  Learn more →
+                </Link>
+              ) : null}
             </motion.div>
           ))}
         </motion.div>
@@ -631,11 +664,7 @@ function Portfolio() {
 
   return (
     <main className="py-16">
-      <Seo
-        path="/portfolio"
-        title="Portfolio · VoithóByRGH — Films & Photography in Cyprus"
-        description="Selected films and photography by VoithóByRGH: promo films, portraits, villa and venue aerials, and automotive work from across Cyprus."
-      />
+      <Seo path="/portfolio" />
       <Section>
         <motion.div {...fadeUp}>
           <Heading
@@ -943,6 +972,35 @@ function ContactForm() {
   );
 }
 
+/* ========== 404 ========== */
+function NotFound() {
+  return (
+    <main className="py-32">
+      <Seo path="/404" title="Page not found · VoithóByRGH" noindex />
+      <Section className="text-center">
+        <h1 className="font-display text-5xl tracking-tight">Page not found</h1>
+        <p className="mt-4 text-white/70">
+          That page doesn’t exist — but there’s plenty to see.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/"
+            className="px-5 py-3 rounded-full bg-white text-black text-sm hover:bg-gray-200"
+          >
+            Home
+          </Link>
+          <Link
+            to="/photography"
+            className="px-5 py-3 rounded-full border border-white/25 text-sm hover:bg-white/10"
+          >
+            Photography
+          </Link>
+        </div>
+      </Section>
+    </main>
+  );
+}
+
 /* ========== Router Shell ========== */
 export default function App() {
   return (
@@ -954,6 +1012,14 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/photography" element={<Photography />} />
             <Route path="/portfolio" element={<Portfolio />} />
+            {SERVICE_PAGES.map((sp) => (
+              <Route
+                key={sp.slug}
+                path={`/${sp.slug}`}
+                element={<ServicePage slug={sp.slug} />}
+              />
+            ))}
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Layout>
       </BrowserRouter>
