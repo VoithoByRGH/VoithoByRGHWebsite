@@ -4,7 +4,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        accent: "#D4AF37",
+        // Softer near-black and warm off-white instead of pure #000/#fff
+        black: "#0A0A0A",
+        white: "#F4F1EC",
+        accent: "#E2B86B",
         ink: "#EAEAEA",
         panel: "rgba(255,255,255,0.04)",
       },

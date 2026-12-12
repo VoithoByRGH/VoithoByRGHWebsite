@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Seo from "../components/Seo";
+import { RevealImage, RevealText } from "../components/motion";
 import { PEOPLE, SPACES, OBJECTS } from "../data/images";
 
 /* ========== Local Shared UI ========== */
@@ -21,15 +22,20 @@ function Heading({ eyebrow, title, subtitle }) {
   return (
     <div className="text-center max-w-3xl mx-auto">
       {eyebrow && (
-        <div className="mb-3 inline-block text-xs font-semibold tracking-wide bg-gray-100 border rounded-full px-3 py-1 text-black">
+        <div className="mb-5 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-white/60">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
           {eyebrow}
         </div>
       )}
 
       {/* Display font belongs here */}
-      <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.05]">
-        {title}
-      </h1>
+      <RevealText
+        as="h1"
+        onMount
+        delay={0.1}
+        text={title}
+        className="font-display text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.05]"
+      />
 
       {subtitle && (
         <p className="text-gray-300 mt-4 leading-relaxed">{subtitle}</p>
@@ -129,11 +135,6 @@ const overlayMotion = {
   exit: { opacity: 0 },
 };
 
-const modalMotion = {
-  hidden: { opacity: 0, scale: 0.98, y: 10 },
-  show: { opacity: 1, scale: 1, y: 0 },
-  exit: { opacity: 0, scale: 0.98, y: 10 },
-};
 
 /* ========== Cards ========== */
 function PlaceholderCard({ label }) {
@@ -175,15 +176,16 @@ function PhotoCard({ image, onOpen }) {
       className="group relative overflow-hidden rounded-2xl border border-gray-800 bg-white/5 text-left w-full"
       aria-label={`Open image: ${alt}`}
     >
-      <div className="aspect-[4/5] w-full overflow-hidden">
-        <img
+      <RevealImage className="aspect-[4/5] w-full overflow-hidden">
+        <motion.img
+          layoutId={`photo-${image.src}`}
           src={thumb}
           alt={alt}
           decoding="async"
           loading="lazy"
           className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
         />
-      </div>
+      </RevealImage>
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       <div className="pointer-events-none absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -196,7 +198,7 @@ function PhotoCard({ image, onOpen }) {
 }
 
 /* ========== Lightbox ========== */
-function Lightbox({ isOpen, images, index, onClose, onPrev, onNext }) {
+function Lightbox({ isOpen, images, index, zoomSrc, onClose, onPrev, onNext }) {
   useEffect(() => {
     if (!isOpen) return;
 
@@ -272,15 +274,8 @@ function Lightbox({ isOpen, images, index, onClose, onPrev, onNext }) {
             </button>
           </div>
 
-          <motion.div
-            className="relative z-10 w-full max-w-6xl"
-            variants={modalMotion}
-            initial="hidden"
-            animate="show"
-            exit="exit"
-            transition={{ duration: 0.22, ease: "easeOut" }}
-          >
-            <div className="rounded-2xl overflow-hidden border border-white/10 bg-black">
+          <div className="relative z-10 flex flex-col items-center">
+            <div>
               <motion.div
                 key={current.src}
                 drag="x"
@@ -294,10 +289,19 @@ function Lightbox({ isOpen, images, index, onClose, onPrev, onNext }) {
                 whileTap={{ cursor: "grabbing" }}
                 className="cursor-grab"
               >
-                <img
+                <motion.img
+                  // Only the photo that was clicked flies out of (and back
+                  // into) the grid; browsing with the arrows just fades.
+                  layoutId={
+                    current.src === zoomSrc ? `photo-${current.src}` : undefined
+                  }
+                  initial={current.src === zoomSrc ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                   src={current.src}
                   alt={current.alt || ""}
-                  className="block w-full h-auto max-h-[85vh] object-contain select-none"
+                  className="block w-auto h-auto max-w-[94vw] sm:max-w-[min(72rem,84vw)] max-h-[85vh] rounded-2xl object-contain select-none"
                   draggable="false"
                 />
               </motion.div>
@@ -306,7 +310,7 @@ function Lightbox({ isOpen, images, index, onClose, onPrev, onNext }) {
             <div className="sm:hidden mt-3 text-center text-xs text-white/55">
               Swipe left/right • Tap outside to close
             </div>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -347,10 +351,23 @@ export default function Photography() {
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [zoomSrc, setZoomSrc] = useState(null);
 
-  const openFromSection = (sectionId, indexInSection) => {
+  const openFromSection = async (sectionId, indexInSection) => {
     const globalIndex = indexMap.get(`${sectionId}:${indexInSection}`);
     if (globalIndex == null) return;
+    const src = lightboxImages[globalIndex]?.src;
+    // Load the full-size photo first (briefly) so it can zoom out of the grid
+    // at its real proportions instead of popping in.
+    if (src) {
+      const pre = new Image();
+      pre.src = src;
+      await Promise.race([
+        pre.decode ? pre.decode().catch(() => {}) : Promise.resolve(),
+        new Promise((r) => setTimeout(r, 700)),
+      ]);
+    }
+    setZoomSrc(src);
     setActiveIndex(globalIndex);
     setLightboxOpen(true);
   };
@@ -376,6 +393,7 @@ export default function Photography() {
         isOpen={lightboxOpen}
         images={lightboxImages}
         index={activeIndex}
+        zoomSrc={zoomSrc}
         onClose={close}
         onPrev={prev}
         onNext={next}

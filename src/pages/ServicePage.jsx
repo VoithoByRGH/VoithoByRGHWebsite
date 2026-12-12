@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import Seo from "../components/Seo";
 import SERVICES from "../data/services.json";
 import { IMAGES } from "../data/images";
+import { RevealImage, RevealText } from "../components/motion";
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -66,12 +67,17 @@ export default function ServicePage({ slug }) {
               </Link>{" "}
               / <span className="text-white/70">{s.nav}</span>
             </nav>
-            <div className="mb-4 inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wide">
+            <div className="mb-5 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-white/60">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               {s.eyebrow}
             </div>
-            <h1 className="font-display text-4xl sm:text-6xl tracking-tight leading-[1.02]">
-              {s.h1}
-            </h1>
+            <RevealText
+              as="h1"
+              onMount
+              delay={0.15}
+              text={s.h1}
+              className="font-display text-4xl sm:text-6xl lg:text-7xl leading-[0.98]"
+            />
             <p className="mt-6 text-base sm:text-lg text-white/80 leading-relaxed">
               {s.intro}
             </p>
@@ -161,13 +167,15 @@ export default function ServicePage({ slug }) {
                   rel="noreferrer"
                   className="group block overflow-hidden rounded-2xl border border-white/10"
                 >
-                  <img
-                    src={img.thumb}
-                    alt={img.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
+                  <RevealImage className="aspect-[4/5] w-full overflow-hidden">
+                    <img
+                      src={img.thumb}
+                      alt={img.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  </RevealImage>
                 </motion.a>
               ))}
             </div>
