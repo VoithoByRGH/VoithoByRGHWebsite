@@ -131,10 +131,13 @@ function render(route) {
 
 for (const route of routes) {
   const html = render(route);
+  // "/foo" -> foo.html (not foo/index.html): Netlify serves foo.html at
+  // /foo directly, whereas a folder makes it 301-redirect to /foo/, which
+  // wouldn't match the canonical URL.
   const out =
     route.path === "/"
       ? path.join(BUILD, "index.html")
-      : path.join(BUILD, route.path.slice(1), "index.html");
+      : path.join(BUILD, `${route.path.slice(1)}.html`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
   console.log(`prerendered ${route.path} -> ${path.relative(BUILD, out)}`);
