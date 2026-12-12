@@ -32,7 +32,7 @@ function Section({ id, children, className = "" }) {
 
 /**
  * Typography rules:
- * - font-display (Cormorant Garamond): hero + section titles + featured titles
+ * - font-display (Syne): hero + section titles + featured titles
  * - font-sans (Inter): everything else (readability)
  */
 function Heading({ eyebrow, title, subtitle, align = "center" }) {
