@@ -590,7 +590,7 @@ function WorkTile({ to, image, src, label, kicker, className = "" }) {
     <motion.div {...fadeUp} className={className}>
       <Link
         to={to}
-        className="group relative block h-full min-h-[260px] overflow-hidden rounded-3xl bg-white/5"
+        className="group relative block h-full min-h-[260px] md:min-h-0 overflow-hidden rounded-3xl bg-white/5"
       >
         <RevealImage className="absolute inset-0">
           <img
@@ -737,7 +737,7 @@ function Home() {
           </Link>
         </div>
 
-        <div className="grid gap-4 sm:gap-5 md:grid-cols-6 md:auto-rows-[220px]">
+        <div className="grid gap-4 sm:gap-5 md:grid-cols-6 md:auto-rows-[260px]">
           <WorkTile
             className="md:col-span-3 md:row-span-2 h-[420px] md:h-auto"
             to="/photography#people"
