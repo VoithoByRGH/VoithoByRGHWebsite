@@ -10,7 +10,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["Cormorant Garamond", "serif"],
+        display: ["Syne", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       borderRadius: {
         xl2: "1.25rem",
