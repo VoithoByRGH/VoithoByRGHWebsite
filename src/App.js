@@ -10,8 +10,11 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { motion } from "framer-motion";
+import { HelmetProvider } from "react-helmet-async";
 import SnowOverlay from "./components/SnowOverlay";
+import Seo from "./components/Seo";
 import Photography from "./pages/Photography";
+import objectsCover from "./assets/objects/ROB06102.jpg";
 
 /* ========== Shared UI ========== */
 function Section({ id, children, className = "" }) {
@@ -357,6 +360,11 @@ function Layout({ children }) {
 function Home() {
   return (
     <>
+      <Seo
+        path="/"
+        title="VoithóByRGH · Photography & Cinematic Films in Paphos, Cyprus"
+        description="Editorial photography, drone and cinematic films for brands, people, real estate and automotive across Cyprus. Based in Paphos — check availability."
+      />
       {/* HERO */}
       <section
         id="top"
@@ -560,7 +568,12 @@ function Home() {
                 VoithóByRGH
               </div>
               <div>📍 Paphos, Cyprus</div>
-              <div>✉️ info@voithobyrgh.com</div>
+              <div>
+                ✉️{" "}
+                <a className="hover:underline" href="mailto:info@voithobyrgh.com">
+                  info@voithobyrgh.com
+                </a>
+              </div>
               <a
                 className="underline"
                 href="https://instagram.com/voithobyrgh"
@@ -577,84 +590,171 @@ function Home() {
   );
 }
 
+const FEATURED_FILM = {
+  title: "Pizel DJ — Promo",
+  description:
+    "6:19 Promo featuring Pizel. Perfect for Instagram, TikTok & Reels",
+  embedUrl:
+    "https://player.vimeo.com/video/1123116001?title=0&byline=0&portrait=0&playsinline=1",
+  logo: "/Pizellogo.png",
+};
+
+const PHOTO_SETS = [
+  {
+    id: "people",
+    title: "People",
+    blurb: "Portraits, families and moments — natural, cinematic, unposed.",
+    cover: "/photos/people/ROB09388.jpg",
+    alt: "Young family on the coast at sunset with a shipwreck behind them",
+  },
+  {
+    id: "spaces",
+    title: "Spaces",
+    blurb: "Villas, venues and property — aerial and ground, built to sell.",
+    cover: "/photos/spaces/lchateau-drone-02.jpg",
+    alt: "Aerial view of the L'Chateau villa and grounds against rolling hills",
+  },
+  {
+    id: "objects",
+    title: "Objects",
+    blurb: "Automotive and product — form, reflections and detail.",
+    cover: objectsCover,
+    alt: "Grey Ferrari supercar on a palm-lined seafront promenade",
+  },
+];
+
 function Portfolio() {
-  const projects = [
-    {
-      kind: "video",
-      title: "Pizel DJ — Promo",
-      description:
-        "6:19 Promo featuring Pizel. Perfect for Instagram, TikTok & Reels",
-      embedUrl:
-        "https://player.vimeo.com/video/1123116001?title=0&byline=0&portrait=0&playsinline=1",
-      logo: "/Pizellogo.png",
-    },
-    {
-      kind: "placeholder",
-      title: "More projects coming soon",
-      description:
-        "I’m curating a tight selection of work — check back shortly.",
-    },
-  ];
+  const item = {
+    hidden: { opacity: 0, y: 26 },
+    visible: { opacity: 1, y: 0 },
+  };
 
   return (
     <main className="py-16">
+      <Seo
+        path="/portfolio"
+        title="Portfolio · VoithóByRGH — Films & Photography in Cyprus"
+        description="Selected films and photography by VoithóByRGH: promo films, portraits, villa and venue aerials, and automotive work from across Cyprus."
+      />
       <Section>
         <motion.div {...fadeUp}>
-          <Heading eyebrow="Work" title="Portfolio" />
+          <Heading
+            eyebrow="Work"
+            title="Portfolio"
+            subtitle="Selected films and photography from across Cyprus."
+          />
+        </motion.div>
+
+        {/* Featured film */}
+        <motion.div
+          {...fadeUp}
+          className="mt-6 grid gap-8 lg:grid-cols-5 items-center rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8"
+        >
+          <div className="lg:col-span-3 relative w-full aspect-video rounded-lg overflow-hidden">
+            <iframe
+              title={FEATURED_FILM.title}
+              src={FEATURED_FILM.embedUrl}
+              className="absolute inset-0 w-full h-full"
+              frameBorder="0"
+              allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
+              allowFullScreen
+            />
+          </div>
+          <div className="lg:col-span-2 text-center lg:text-left">
+            <div className="text-[11px] uppercase tracking-widest text-white/50">
+              Featured film
+            </div>
+            <img
+              src={FEATURED_FILM.logo}
+              alt="Pizel logo"
+              className="h-16 w-auto mt-4 mx-auto lg:mx-0"
+            />
+            <h3 className="font-display text-3xl tracking-tight mt-4">
+              {FEATURED_FILM.title}
+            </h3>
+            <p className="text-white/70 mt-2">{FEATURED_FILM.description}</p>
+          </div>
+        </motion.div>
+
+        {/* Photography sets */}
+        <motion.div {...fadeUp} className="mt-20">
+          <Heading
+            eyebrow="Photography"
+            title="Photography sets"
+            subtitle="Three ways I work with stills — open a set to see the full gallery."
+          />
         </motion.div>
 
         <motion.div
-          className="grid gap-12 lg:grid-cols-2 mt-12"
+          className="grid gap-6 md:grid-cols-3"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
           variants={{
             hidden: {},
-            visible: { transition: { staggerChildren: 0.15 } },
+            visible: { transition: { staggerChildren: 0.12 } },
           }}
         >
-          {projects.map((p, i) => (
+          {PHOTO_SETS.map((s) => (
             <motion.div
-              key={i}
-              variants={{
-                hidden: { opacity: 0, y: 26 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              transition={{ duration: 0.55, ease: "easeOut" }}
-              whileHover={{ y: -3, scale: 1.005 }}
-              className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:bg-white/[0.07] transition p-6 flex flex-col items-center"
+              key={s.id}
+              variants={item}
+              transition={{ duration: 0.5, ease: "easeOut" }}
             >
-              {p.logo ? (
-                <div className="mb-6">
+              <Link
+                to={`/photography#${s.id}`}
+                className="group block rounded-2xl overflow-hidden border border-white/10 bg-white/5 hover:bg-white/[0.07] transition"
+              >
+                <div className="aspect-[4/5] overflow-hidden">
                   <img
-                    src={p.logo}
-                    alt={`${p.title} logo`}
-                    className="h-20 w-auto mx-auto"
+                    src={s.cover}
+                    alt={s.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                   />
                 </div>
-              ) : null}
-
-              {p.kind === "video" ? (
-                <div className="relative w-full h-[500px] rounded-lg overflow-hidden mb-6">
-                  <iframe
-                    title={p.title}
-                    src={p.embedUrl}
-                    className="absolute inset-0 w-full h-full"
-                    frameBorder="0"
-                    allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
-                    allowFullScreen
-                  />
+                <div className="p-5">
+                  <h3 className="font-display text-2xl tracking-tight">
+                    {s.title}
+                  </h3>
+                  <p className="text-sm text-white/70 mt-1">{s.blurb}</p>
+                  <span className="mt-3 inline-block text-sm text-white/80 group-hover:underline">
+                    View set →
+                  </span>
                 </div>
-              ) : null}
-
-              <h3 className="font-display text-3xl tracking-tight mb-2 text-center">
-                {p.title}
-              </h3>
-              {p.description ? (
-                <p className="text-white/70 text-center">{p.description}</p>
-              ) : null}
+              </Link>
             </motion.div>
           ))}
+        </motion.div>
+
+        {/* CTA */}
+        <motion.div
+          {...fadeUp}
+          className="mt-20 rounded-3xl border border-white/10 bg-white/5 p-8 sm:p-10 text-center"
+        >
+          <h3 className="font-display text-3xl sm:text-4xl tracking-tight">
+            Your project could be next.
+          </h3>
+          <p className="text-white/70 mt-3 max-w-xl mx-auto">
+            New work is shared first on Instagram. Have something in mind? Tell
+            me about it and I’ll reply with a plan and a quote.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/#contact"
+              className="px-6 py-3 rounded-full bg-white text-black text-sm hover:bg-gray-200 transition"
+            >
+              Check availability
+            </Link>
+            <a
+              href="https://instagram.com/voithobyrgh"
+              target="_blank"
+              rel="noreferrer"
+              className="px-6 py-3 rounded-full border border-white/25 text-white text-sm hover:bg-white/10 transition"
+            >
+              Follow on Instagram
+            </a>
+          </div>
         </motion.div>
       </Section>
     </main>
@@ -662,37 +762,69 @@ function Portfolio() {
 }
 
 /* ========== Contact Form ========== */
+const SERVICE_OPTIONS = [
+  "Photography — People",
+  "Photography — Spaces",
+  "Photography — Objects / Automotive",
+  "Aerial / Drone",
+  "Real Estate",
+  "Construction Updates",
+  "Local Business Promo",
+  "Something else",
+];
+
 function ContactForm() {
+  // idle | sending | sent | error
+  const [status, setStatus] = useState("idle");
+
   const encode = (data) => new URLSearchParams(data).toString();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const form = e.target;
+    const data = new FormData(form);
+    data.set("form-name", form.getAttribute("name"));
 
-    const payload = {
-      "form-name": form.getAttribute("name"),
-      name: form.name.value,
-      email: form.email.value,
-      message: form.message.value,
-    };
-
+    setStatus("sending");
     try {
       const res = await fetch("/", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: encode(payload),
+        body: encode(data),
       });
-
-      if (res.ok) {
-        form.reset();
-        alert("Thank you! Your enquiry has been sent.");
-      } else {
-        alert("Oops! There was a problem submitting your enquiry.");
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      form.reset();
+      setStatus("sent");
     } catch (err) {
-      alert("Error: " + err);
+      setStatus("error");
     }
   };
+
+  const field =
+    "w-full border border-white/15 bg-white text-black rounded-lg px-3 py-2";
+  const label = "block text-xs text-white/60 mb-1";
+
+  if (status === "sent") {
+    return (
+      <div
+        className="flex h-full min-h-[320px] flex-col items-center justify-center text-center"
+        role="status"
+      >
+        <div className="font-display text-3xl tracking-tight">Thank you.</div>
+        <p className="mt-3 text-sm text-white/70 max-w-sm">
+          Your enquiry is in. I’ll reply within 24 hours with availability and a
+          tailored quote.
+        </p>
+        <button
+          type="button"
+          onClick={() => setStatus("idle")}
+          className="mt-6 text-sm underline text-white/70 hover:text-white"
+        >
+          Send another enquiry
+        </button>
+      </div>
+    );
+  }
 
   return (
     <form
@@ -711,35 +843,102 @@ function ContactForm() {
       </p>
 
       <div className="grid sm:grid-cols-2 gap-4">
-        <input
-          name="name"
-          className="w-full border border-white/15 bg-white text-black rounded-lg px-3 py-2"
-          placeholder="Your name"
+        <div>
+          <label htmlFor="enq-name" className={label}>
+            Name
+          </label>
+          <input id="enq-name" name="name" className={field} required />
+        </div>
+        <div>
+          <label htmlFor="enq-email" className={label}>
+            Email
+          </label>
+          <input
+            id="enq-email"
+            name="email"
+            type="email"
+            className={field}
+            required
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="enq-service" className={label}>
+          What do you need?
+        </label>
+        <select
+          id="enq-service"
+          name="service"
+          className={field}
+          defaultValue=""
           required
-        />
-        <input
-          name="email"
-          className="w-full border border-white/15 bg-white text-black rounded-lg px-3 py-2"
-          type="email"
-          placeholder="Email"
+        >
+          <option value="" disabled>
+            Choose a service…
+          </option>
+          {SERVICE_OPTIONS.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label htmlFor="enq-date" className={label}>
+            Preferred date (optional)
+          </label>
+          <input id="enq-date" name="date" type="date" className={field} />
+        </div>
+        <div>
+          <label htmlFor="enq-location" className={label}>
+            Location (optional)
+          </label>
+          <input
+            id="enq-location"
+            name="location"
+            className={field}
+            placeholder="e.g. Paphos"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="enq-message" className={label}>
+          Tell me about your project
+        </label>
+        <textarea
+          id="enq-message"
+          name="message"
+          className={field}
+          rows={4}
+          placeholder="What you’re creating, where it will be used, and the feel you’re after…"
           required
         />
       </div>
 
-      <textarea
-        name="message"
-        className="w-full border border-white/15 bg-white text-black rounded-lg px-3 py-2"
-        rows={5}
-        placeholder="Tell me about your vision…"
-        required
-      />
+      {status === "error" ? (
+        <p className="text-sm text-red-300" role="alert">
+          Sorry — that didn’t send. Please try again, or email{" "}
+          <a className="underline" href="mailto:info@voithobyrgh.com">
+            info@voithobyrgh.com
+          </a>
+          .
+        </p>
+      ) : null}
 
       <button
-        className="w-full px-4 py-2 rounded-lg bg-white text-black text-sm hover:bg-gray-200"
+        className="w-full px-4 py-2 rounded-lg bg-white text-black text-sm hover:bg-gray-200 disabled:opacity-60"
         type="submit"
+        disabled={status === "sending"}
       >
-        Send enquiry
+        {status === "sending" ? "Sending…" : "Send enquiry"}
       </button>
+      <p className="text-xs text-white/50 text-center">
+        I reply within 24 hours.
+      </p>
     </form>
   );
 }
@@ -747,15 +946,17 @@ function ContactForm() {
 /* ========== Router Shell ========== */
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollToHash />
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/photography" element={<Photography />} />
-          <Route path="/portfolio" element={<Portfolio />} />
-        </Routes>
-      </Layout>
-    </BrowserRouter>
+    <HelmetProvider>
+      <BrowserRouter>
+        <ScrollToHash />
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/photography" element={<Photography />} />
+            <Route path="/portfolio" element={<Portfolio />} />
+          </Routes>
+        </Layout>
+      </BrowserRouter>
+    </HelmetProvider>
   );
 }

@@ -8,14 +8,9 @@
     <!-- Primary SEO -->
     <title>VoithóByRGH · Photography & Cinematic Films in Cyprus</title>
     <meta
-      name="description"
-      content="VoithóByRGH creates editorial photography and cinematic films for brands, people, real estate, automotive, and beautiful spaces across Cyprus."
-    />
-    <meta
       name="keywords"
       content="Cyprus photographer, Cyprus videographer, Paphos photographer, Paphos videographer, editorial photography, automotive photography, real estate photography, cinematic films, brand films"
     />
-    <link rel="canonical" href="https://voithobyrgh.com/" />
     <meta name="robots" content="index,follow" />
 
     <!-- Social -->
@@ -64,7 +59,8 @@
     </script>
 
     <!-- Manifest + Icons -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <link rel="manifest" href="%PUBLIC_URL%/site.webmanifest" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/vicon-192.png" />
     <link rel="icon" href="%PUBLIC_URL%/vicon.ico" />
 
     <!-- Fonts -->
@@ -88,8 +84,12 @@
       netlify-honeypot="bot-field"
       hidden
     >
+      <input type="text" name="bot-field" />
       <input type="text" name="name" />
       <input type="email" name="email" />
+      <input type="text" name="service" />
+      <input type="date" name="date" />
+      <input type="text" name="location" />
       <textarea name="message"></textarea>
     </form>
   </body>

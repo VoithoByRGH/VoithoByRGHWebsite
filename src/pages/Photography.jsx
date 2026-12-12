@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import Seo from "../components/Seo";
 
 /* ========== Auto-import Objects (CRA / react-scripts) ========== */
 function importAll(ctx) {
@@ -17,6 +18,34 @@ function importAll(ctx) {
 const OBJECTS_IMAGES = importAll(
   require.context("../assets/objects", false, /\.(jpe?g|png|webp)$/)
 );
+
+/* ========== Image descriptions (alt text) ========== */
+// Keyed by file name, so they also match the hashed URLs of bundled images
+// (e.g. /static/media/ROB01108.3f2a1c.jpg).
+const ALT_TEXT = {
+  ROB00664: "Mother crouching with her toddler on a lamp-lit street at night",
+  ROB00675: "Mother holding her baby son in front of a lit Christmas tree",
+  ROB00688: "Toddler gazing up in wonder at festive lights at night",
+  ROB04863: "Black-and-white overhead portrait of a baby floating in water",
+  ROB09388: "Young family on the coast at sunset with a shipwreck behind them",
+  "lchateau-drone-01":
+    "Top-down aerial view of the L'Chateau villa, pool, gardens and courtyard",
+  "lchateau-drone-02":
+    "Aerial view of the L'Chateau villa and grounds against rolling hills",
+  ROB01108: "Classic hatchback parked under a petrol station canopy at night",
+  ROB01119: "Classic hatchback beneath a red-lit petrol station canopy at night",
+  ROB01186: "Classic car on a dirt road under a single streetlight at night",
+  ROB01192: "Low-angle detail of a classic car's front end in long grass at night",
+  ROB06081: "Grey Ferrari supercar parked on a palm-lined street by the town hall",
+  ROB06089: "Front three-quarter view of a grey Ferrari supercar under palm trees",
+  ROB06101: "Close-up of a grey Ferrari's bonnet vents and headlight",
+  ROB06102: "Grey Ferrari supercar on a palm-lined seafront promenade",
+};
+
+function altFor(src, sectionTitle) {
+  const name = String(src).split("/").pop().split(".")[0];
+  return ALT_TEXT[name] || `${sectionTitle} photograph by VoithóByRGH`;
+}
 
 /* ========== Local Shared UI ========== */
 function Section({ id, children, className = "" }) {
@@ -184,7 +213,7 @@ function PlaceholderCard({ label }) {
   );
 }
 
-function PhotoCard({ src, onOpen }) {
+function PhotoCard({ src, alt, onOpen }) {
   return (
     <motion.button
       type="button"
@@ -192,12 +221,12 @@ function PhotoCard({ src, onOpen }) {
       whileHover={{ y: -3, scale: 1.01 }}
       onClick={onOpen}
       className="group relative overflow-hidden rounded-2xl border border-gray-800 bg-white/5 text-left w-full"
-      aria-label="Open image"
+      aria-label={`Open image: ${alt}`}
     >
       <div className="aspect-[4/5] w-full overflow-hidden">
         <img
           src={src}
-          alt=""
+          alt={alt}
           loading="lazy"
           className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
         />
@@ -314,7 +343,7 @@ function Lightbox({ isOpen, images, index, onClose, onPrev, onNext }) {
               >
                 <img
                   src={current.src}
-                  alt=""
+                  alt={current.alt || ""}
                   className="block w-full h-auto max-h-[85vh] object-contain select-none"
                   draggable="false"
                 />
@@ -347,7 +376,9 @@ export default function Photography() {
   const lightboxImages = useMemo(() => {
     const out = [];
     visibleSections.forEach((sec) => {
-      (sec.images || []).forEach((src) => out.push({ src }));
+      (sec.images || []).forEach((src) =>
+        out.push({ src, alt: altFor(src, sec.title) })
+      );
     });
     return out;
   }, [visibleSections]);
@@ -389,6 +420,11 @@ export default function Photography() {
 
   return (
     <main className="min-h-screen bg-black text-white overflow-x-hidden">
+      <Seo
+        path="/photography"
+        title="Photography · VoithóByRGH — Portraits, Spaces & Automotive in Cyprus"
+        description="Editorial photography in Paphos and across Cyprus: natural portraits and family sessions, villa and venue aerials, and automotive and product photography."
+      />
       <Lightbox
         isOpen={lightboxOpen}
         images={lightboxImages}
@@ -468,8 +504,8 @@ export default function Photography() {
                     {sec.logo && (
                       <img
                         src={sec.logo}
-                        alt={`${sec.title} logo`}
-                        className="h-18 w-auto sm:h-20 object-contain opacity-95"
+                        alt={sec.id === "objects" ? "Boosted Shots logo" : `${sec.title} logo`}
+                        className="h-16 w-auto sm:h-20 object-contain opacity-95"
                         loading="lazy"
                         decoding="async"
                       />
@@ -559,6 +595,7 @@ export default function Photography() {
                       <PhotoCard
                         key={`${sec.id}-${i}`}
                         src={src}
+                        alt={altFor(src, sec.title)}
                         onOpen={() => openFromSection(sec.id, i)}
                       />
                     ))
