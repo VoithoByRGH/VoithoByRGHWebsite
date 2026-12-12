@@ -584,7 +584,7 @@ function Marquee() {
   );
 }
 
-function WorkTile({ to, image, src, label, kicker, className = "" }) {
+function WorkTile({ to, image, src, label, kicker, position, className = "" }) {
   const img = image ? IMAGES[image] : null;
   return (
     <motion.div {...fadeUp} className={className}>
@@ -598,6 +598,7 @@ function WorkTile({ to, image, src, label, kicker, className = "" }) {
             alt={img?.alt || label}
             loading="lazy"
             decoding="async"
+            style={position ? { objectPosition: position } : undefined}
             className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]"
           />
         </RevealImage>
@@ -762,7 +763,8 @@ function Home() {
           <WorkTile
             className="md:col-span-2 h-[260px] md:h-auto"
             to="/photography#objects"
-            image="ROB01186"
+            image="ROB01108"
+            position="center 88%"
             kicker="Night series"
             label="Classic cars"
           />
