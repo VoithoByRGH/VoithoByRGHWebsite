@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Global reset or tailwind base can still go here if you use them */
 
 /* Vimeo iframe should behave like background-image: cover */
