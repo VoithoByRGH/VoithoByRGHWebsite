@@ -1,5 +1,5 @@
 // src/App.js
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -9,13 +9,15 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
 import SnowOverlay from "./components/SnowOverlay";
 import Seo from "./components/Seo";
 import Photography from "./pages/Photography";
 import ServicePage from "./pages/ServicePage";
 import SERVICE_PAGES from "./data/services.json";
+import { IMAGES } from "./data/images";
+import { RevealImage, RevealText } from "./components/motion";
 import objectsCover from "./assets/objects/ROB06102.jpg";
 
 /* ========== Shared UI ========== */
@@ -23,10 +25,22 @@ function Section({ id, children, className = "" }) {
   return (
     <section
       id={id}
-      className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${className}`}
+      className={`max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 ${className}`}
     >
       {children}
     </section>
+  );
+}
+
+/** Small uppercase label with an accent dot — used above section titles. */
+function Eyebrow({ children, className = "" }) {
+  return (
+    <div
+      className={`inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-white/60 ${className}`}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+      {children}
+    </div>
   );
 }
 
@@ -40,81 +54,106 @@ function Heading({ eyebrow, title, subtitle, align = "center" }) {
     align === "left" ? "text-left items-start" : "text-center items-center";
 
   return (
-    <div className={`max-w-3xl mx-auto mb-10 flex flex-col ${alignment}`}>
-      {eyebrow ? (
-        <div className="mb-3 inline-flex items-center rounded-full border border-black/10 bg-white/90 px-3 py-1 text-[11px] font-semibold tracking-wide text-black">
-          {eyebrow}
-        </div>
-      ) : null}
+    <div className={`max-w-3xl mx-auto mb-12 flex flex-col ${alignment}`}>
+      {eyebrow ? <Eyebrow className="mb-5">{eyebrow}</Eyebrow> : null}
 
-      <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-[1.05]">
+      <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.02]">
         {title}
       </h2>
 
       {subtitle ? (
-        <p className="mt-4 text-sm sm:text-base text-white/75">{subtitle}</p>
+        <p className="mt-5 text-base sm:text-lg text-white/60 max-w-2xl">
+          {subtitle}
+        </p>
       ) : null}
     </div>
+  );
+}
+
+function Arrow({ className = "" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      className={`h-5 w-5 ${className}`}
+      aria-hidden="true"
+    >
+      <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
 const fadeUp = {
   initial: { opacity: 0, y: 28 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.35 },
-  transition: { duration: 0.65, ease: "easeOut" },
+  viewport: { once: true, amount: 0.25 },
+  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
 };
 
 /* ========== Data ========== */
 const SERVICES = [
   {
     title: "Aerial / Drone",
-    link: "/drone-photography-cyprus",
     desc: "Beautiful, stable aerials for property, tourism, and social assets.",
     bullets: ["3–5 hero shots", "Reels-ready clips", "Construction progress"],
-    tag: "Aerial",
+    link: "/drone-photography-cyprus",
+    image: "lchateau-drone-02",
   },
   {
     title: "Real Estate",
-    link: "/real-estate-photography-paphos",
     desc: "Fast-turnaround property walk-throughs and reels that convert viewings.",
     bullets: ["1–2 minute showcase", "Drone add-on", "Photo bundles"],
-    tag: "Property",
+    link: "/real-estate-photography-paphos",
+    image: "lchateau-drone-01",
+  },
+  {
+    title: "Automotive",
+    desc: "Supercars to classics — controlled reflections, cinematic light, day or night.",
+    bullets: ["Curated edited set", "Night shoots", "Reels add-on"],
+    link: "/car-photography-cyprus",
+    image: "ROB06089",
+  },
+  {
+    title: "People & Families",
+    desc: "Natural, cinematic portraits for families, couples and personal brands.",
+    bullets: ["Relaxed direction", "Editorial finish", "Print-ready gallery"],
+    link: "/family-portrait-photographer-paphos",
+    image: "ROB00675",
+  },
+  {
+    title: "Business Promos",
+    desc: "Snackable promos for cafes, gyms, schools, and brands — designed for social impact.",
+    bullets: ["30–60s edits", "9:16 + 16:9 delivery", "On-brand music"],
+    link: "/promo-videos-cyprus",
+    image: null,
   },
   {
     title: "Construction Updates",
-    link: "/drone-photography-cyprus",
     desc: "Monthly visual progress for developers and clients — the simplest way to document milestones.",
-    bullets: [
-      "5–10 shots monthly",
-      "Optional short edit",
-      "Consistent framing",
-    ],
-    tag: "Progress",
+    bullets: ["5–10 shots monthly", "Optional short edit", "Consistent framing"],
+    link: "/drone-photography-cyprus",
+    image: "lchateau-drone-02",
+  },
+];
+
+const PROCESS = [
+  {
+    title: "Enquire",
+    text: "Tell me about your project, where it will be used and your preferred dates.",
   },
   {
-    title: "Local Business Promos",
-    link: "/promo-videos-cyprus",
-    desc: "Snackable promos for cafes, gyms, schools, and brands — designed for social impact.",
-    bullets: ["30–60s edits", "9:16 + 16:9 delivery", "On-brand music"],
-    tag: "Social",
+    title: "Plan",
+    text: "You get a tailored quote and a simple shot plan. A deposit secures your date.",
   },
   {
-    title: "Photography",
-    link: "/photography",
-    desc: "Editorial-style photography for brands, people, and automotive — composed with intent and finished with restraint.",
-    bullets: ["Web, social & print-ready delivery"],
-    tag: "Editorial",
+    title: "Shoot",
+    text: "Calm, efficient direction on the day — on location anywhere in Cyprus.",
   },
   {
-    title: "Custom Projects",
-    desc: "Not seeing your project listed? From events to brand storytelling and beyond — tailored to your exact vision.",
-    bullets: [
-      "Flexible scope",
-      "Tailored deliverables",
-      "Email to arrange details",
-    ],
-    tag: "Custom",
+    title: "Deliver",
+    text: "Real estate in 2–3 days, promos in 7–10. Balance due on delivery.",
   },
 ];
 
@@ -157,41 +196,117 @@ function useAnchorNavigation() {
 
 function ScrollToHash() {
   const { hash, pathname } = useLocation();
+  const prevPath = useRef(pathname);
 
   useEffect(() => {
+    const pageChanged = prevPath.current !== pathname;
+    prevPath.current = pathname;
+
     if (!hash) {
-      window.scrollTo(0, 0);
-      return;
+      // On a page change the transition scrolls to the top once the old
+      // page has faded out (see AnimatedRoutes), so only handle same-page.
+      if (!pageChanged) window.scrollTo(0, 0);
+      return undefined;
     }
-    const t = setTimeout(() => {
+
+    // The new page may still be fading in, so wait for the target to exist.
+    let tries = 0;
+    let t;
+    const find = () => {
       const el = document.querySelector(hash);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
+      if (el) {
+        // After a page change, let the new page finish sliding in first so
+        // the scroll lands exactly on the section.
+        t = setTimeout(
+          () => el.scrollIntoView({ behavior: "smooth", block: "start" }),
+          pageChanged ? 450 : 0
+        );
+      } else if (tries++ < 40) {
+        t = setTimeout(find, 50);
+      }
+    };
+    t = setTimeout(find, 60);
     return () => clearTimeout(t);
   }, [hash, pathname]);
 
   return null;
 }
 
+/* Fade-and-slide between pages. Not played on the first page load. */
+function AnimatedRoutes() {
+  const location = useLocation();
+  return (
+    <AnimatePresence
+      mode="wait"
+      initial={false}
+      onExitComplete={() => {
+        if (!window.location.hash) {
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
+      }}
+    >
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 28 }}
+        animate={{
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+        }}
+        exit={{
+          opacity: 0,
+          y: -16,
+          transition: { duration: 0.25, ease: [0.76, 0, 0.24, 1] },
+        }}
+      >
+        <Routes location={location}>
+          <Route path="/" element={<Home />} />
+          <Route path="/photography" element={<Photography />} />
+          <Route path="/portfolio" element={<Portfolio />} />
+          {SERVICE_PAGES.map((sp) => (
+            <Route
+              key={sp.slug}
+              path={`/${sp.slug}`}
+              element={<ServicePage slug={sp.slug} />}
+            />
+          ))}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+
 /* ========== Layout (Shared Navbar + Footer) ========== */
 function Layout({ children }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { goToAnchor } = useAnchorNavigation();
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Lock page scroll while the full-screen mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
   const navItems = useMemo(
     () => [
       { type: "route", to: "/photography", label: "Photography" },
       { type: "route", to: "/portfolio", label: "Portfolio" },
+      { type: "anchor", hash: "#services", label: "Services" },
       { type: "anchor", hash: "#faq", label: "FAQ" },
-      { type: "anchor", hash: "#contact", label: "Contact" },
     ],
     []
   );
@@ -203,40 +318,44 @@ function Layout({ children }) {
     goToAnchor(hash);
   };
 
+  const solid = scrolled || menuOpen || !isHome;
+
   return (
-    <div className="min-h-screen bg-black text-white font-sans">
+    <div className="min-h-screen bg-black text-white font-sans grain">
       {/* Keep it OFF unless you’ve rebuilt it to not tank performance */}
       <SnowOverlay enabled={false} count={28} />
 
       <header
-        className={`sticky top-0 z-30 border-b transition-all duration-300 ${
-          scrolled
-            ? "bg-white/95 text-black shadow-[0_6px_20px_rgba(0,0,0,0.10)] backdrop-blur"
-            : "bg-white text-black"
+        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${
+          solid
+            ? "bg-black/70 backdrop-blur-xl border-b border-white/10"
+            : "bg-transparent border-b border-transparent"
         }`}
       >
-        <Section
-          className={`flex items-center justify-between ${
-            scrolled ? "py-2" : "py-3"
-          }`}
-        >
-          <Link to="/" className="flex items-center gap-2" onClick={closeMenu}>
+        <Section className="flex items-center justify-between h-[72px]">
+          <Link
+            to="/"
+            className="flex items-center gap-2 relative z-50"
+            onClick={closeMenu}
+          >
             <img
-              src="/VoithoLOGOv2blk.png"
+              src="/VoithoLOGOv2.png"
               alt="Voithó by RGH"
-              className="h-12 w-auto"
+              className="h-10 w-auto"
             />
           </Link>
 
           {/* Desktop */}
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden md:flex items-center gap-8">
             {navItems.map((item) =>
               item.type === "route" ? (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `text-sm hover:underline ${isActive ? "underline" : ""}`
+                    `text-sm transition-colors ${
+                      isActive ? "text-white" : "text-white/65 hover:text-white"
+                    }`
                   }
                 >
                   {item.label}
@@ -245,7 +364,7 @@ function Layout({ children }) {
                 <button
                   key={item.hash}
                   type="button"
-                  className="text-sm hover:underline"
+                  className="text-sm text-white/65 hover:text-white transition-colors"
                   onClick={() => handleAnchor(item.hash)}
                 >
                   {item.label}
@@ -256,53 +375,56 @@ function Layout({ children }) {
             <button
               type="button"
               onClick={() => handleAnchor("#contact")}
-              className="px-4 py-2 rounded-full bg-black text-white text-sm hover:bg-gray-800"
+              className="group inline-flex items-center gap-2 pl-5 pr-4 py-2.5 rounded-full bg-white text-black text-sm font-medium hover:bg-accent transition-colors"
             >
               Check availability
+              <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </nav>
 
           {/* Mobile toggle */}
           <button
             type="button"
-            className="md:hidden flex flex-col justify-between w-7 h-5"
+            className="md:hidden relative z-50 flex flex-col justify-between w-7 h-5"
             onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Toggle navigation"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
           >
             <span
-              className={`h-[2px] w-full bg-black rounded transition-transform ${
-                menuOpen ? "translate-y-[7px] rotate-45" : ""
+              className={`h-[2px] w-full bg-white rounded transition-transform ${
+                menuOpen ? "translate-y-[9px] rotate-45" : ""
               }`}
             />
             <span
-              className={`h-[2px] w-full bg-black rounded transition-opacity ${
+              className={`h-[2px] w-full bg-white rounded transition-opacity ${
                 menuOpen ? "opacity-0" : "opacity-100"
               }`}
             />
             <span
-              className={`h-[2px] w-full bg-black rounded transition-transform ${
-                menuOpen ? "-translate-y-[7px] -rotate-45" : ""
+              className={`h-[2px] w-full bg-white rounded transition-transform ${
+                menuOpen ? "-translate-y-[9px] -rotate-45" : ""
               }`}
             />
           </button>
         </Section>
+      </header>
 
-        {/* Mobile menu */}
-        <div
-          className={`md:hidden overflow-hidden border-t border-black/10 bg-white/95 transition-all duration-300 ${
-            menuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-          }`}
-        >
-          <div className="px-4 pt-3 pb-4 flex flex-col gap-3 text-sm">
+      {/* Mobile menu — full screen */}
+      <div
+        className={`md:hidden fixed inset-0 z-30 bg-black/95 backdrop-blur-xl transition-[opacity,visibility] duration-300 ${
+          menuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
+        }`}
+        aria-hidden={!menuOpen}
+      >
+        <div className="h-full flex flex-col justify-between px-6 pt-28 pb-10">
+          <nav className="flex flex-col gap-2">
             {navItems.map((item) =>
               item.type === "route" ? (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   onClick={closeMenu}
-                  className={({ isActive }) =>
-                    `py-1 ${isActive ? "underline" : ""}`
-                  }
+                  className="font-display text-4xl py-2"
                 >
                   {item.label}
                 </NavLink>
@@ -310,74 +432,120 @@ function Layout({ children }) {
                 <button
                   key={item.hash}
                   type="button"
-                  className="py-1 text-left"
+                  className="font-display text-4xl py-2 text-left"
                   onClick={() => handleAnchor(item.hash)}
                 >
                   {item.label}
                 </button>
               )
             )}
-
+          </nav>
+          <div>
             <button
               type="button"
               onClick={() => handleAnchor("#contact")}
-              className="mt-2 inline-flex justify-center px-4 py-2 rounded-full border border-black/30 text-sm"
+              className="w-full inline-flex justify-center items-center gap-2 px-5 py-4 rounded-full bg-white text-black font-medium"
             >
-              Check availability
+              Check availability <Arrow className="h-4 w-4" />
             </button>
+            <div className="mt-6 flex justify-between text-sm text-white/50">
+              <a href="mailto:info@voithobyrgh.com">info@voithobyrgh.com</a>
+              <a
+                href="https://instagram.com/voithobyrgh"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Instagram
+              </a>
+            </div>
           </div>
         </div>
-      </header>
+      </div>
 
-      {children}
+      {/* Pages other than home start below the fixed header */}
+      <div className={isHome ? "" : "pt-[72px]"}>{children}</div>
 
-      <footer className="py-10 bg-gradient-to-t from-black via-black to-black/90">
-        <Section className="pb-8 mb-8 border-b border-white/10">
-          <div className="text-xs uppercase tracking-widest text-white/40 mb-3">
-            Services in Cyprus
+      <footer className="relative border-t border-white/10 mt-10">
+        <Section className="py-16 sm:py-20">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <Eyebrow>Paphos · Cyprus · Island-wide</Eyebrow>
+              <button
+                type="button"
+                onClick={() => handleAnchor("#contact")}
+                className="group mt-6 block text-left font-display text-4xl sm:text-5xl leading-[1.02] hover:text-accent transition-colors"
+              >
+                Let’s make something worth watching.
+                <Arrow className="inline-block ml-2 h-8 w-8 align-middle transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+              </button>
+              <a
+                href="mailto:info@voithobyrgh.com"
+                className="mt-6 inline-block text-white/60 hover:text-white"
+              >
+                info@voithobyrgh.com
+              </a>
+            </div>
+
+            <div className="lg:col-span-4">
+              <div className="text-[11px] uppercase tracking-[0.22em] text-white/40 mb-4">
+                Services in Cyprus
+              </div>
+              <ul className="space-y-2.5 text-sm text-white/70">
+                {SERVICE_PAGES.map((sp) => (
+                  <li key={sp.slug}>
+                    <Link to={`/${sp.slug}`} className="hover:text-white">
+                      {sp.nav}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="lg:col-span-3">
+              <div className="text-[11px] uppercase tracking-[0.22em] text-white/40 mb-4">
+                Studio
+              </div>
+              <ul className="space-y-2.5 text-sm text-white/70">
+                <li>
+                  <Link to="/photography" className="hover:text-white">
+                    Photography
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/portfolio" className="hover:text-white">
+                    Portfolio
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleAnchor("#faq")}
+                    className="hover:text-white"
+                  >
+                    FAQ
+                  </button>
+                </li>
+                <li>
+                  <a
+                    href="https://instagram.com/voithobyrgh"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-white"
+                  >
+                    Instagram
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70">
-            {SERVICE_PAGES.map((sp) => (
-              <li key={sp.slug}>
-                <Link to={`/${sp.slug}`} className="hover:text-white hover:underline">
-                  {sp.nav}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link to="/photography" className="hover:text-white hover:underline">
-                Photography
-              </Link>
-            </li>
-          </ul>
-        </Section>
-        <Section className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
-          <div className="flex items-center gap-3">
+
+          <div className="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40">
             <img
               src="/VoithoLOGOv2.png"
               alt="Voithó by RGH"
-              className="h-8 w-auto"
+              className="h-7 w-auto opacity-80"
             />
-            <span className="text-white/55">
-              © {new Date().getFullYear()} VoithóByRGH. All rights reserved.
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 text-white/70">
-            <button
-              type="button"
-              onClick={() => handleAnchor("#services")}
-              className="hover:underline"
-            >
-              Services
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAnchor("#contact")}
-              className="hover:underline"
-            >
-              Contact
-            </button>
+            <span>© {new Date().getFullYear()} VoithóByRGH. All rights reserved.</span>
           </div>
         </Section>
       </footer>
@@ -386,14 +554,115 @@ function Layout({ children }) {
 }
 
 /* ========== Pages ========== */
+const MARQUEE = [
+  "Drone & Aerial",
+  "Real Estate",
+  "Automotive",
+  "Portraits",
+  "Brand Films",
+  "Promo Reels",
+  "Construction Progress",
+];
+
+function Marquee() {
+  const items = [...MARQUEE, ...MARQUEE];
+  return (
+    <div className="relative overflow-hidden border-y border-white/10 py-6 select-none">
+      <div className="marquee flex w-max gap-12 whitespace-nowrap">
+        {items.map((m, i) => (
+          <span
+            key={i}
+            className="font-display text-2xl sm:text-3xl text-white/80 flex items-center gap-12"
+            aria-hidden={i >= MARQUEE.length}
+          >
+            {m}
+            <span className="h-2 w-2 rounded-full bg-accent" />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function WorkTile({ to, image, src, label, kicker, position, className = "" }) {
+  const img = image ? IMAGES[image] : null;
+  return (
+    <motion.div {...fadeUp} className={className}>
+      <Link
+        to={to}
+        className="group relative block h-full min-h-[260px] md:min-h-0 overflow-hidden rounded-3xl bg-white/5"
+      >
+        <RevealImage className="absolute inset-0">
+          <img
+            src={src || img?.thumb}
+            alt={img?.alt || label}
+            loading="lazy"
+            decoding="async"
+            style={position ? { objectPosition: position } : undefined}
+            className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]"
+          />
+        </RevealImage>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between gap-4">
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.22em] text-white/60">
+              {kicker}
+            </div>
+            <div className="mt-1 font-display text-2xl sm:text-3xl">{label}</div>
+          </div>
+          <span className="shrink-0 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-black/30 backdrop-blur transition-colors group-hover:bg-white group-hover:text-black">
+            <Arrow className="h-4 w-4" />
+          </span>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
+
+/* Numbered services list */
+function ServicesList() {
+  return (
+    <ul className="border-t border-white/10">
+      {SERVICES.map((s, i) => (
+        <li key={s.title} className="border-b border-white/10">
+          <Link
+            to={s.link}
+            className="group grid grid-cols-12 items-center gap-4 py-7 sm:py-9"
+          >
+            <span className="col-span-2 sm:col-span-1 text-sm text-white/40 tabular-nums">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span className="col-span-10 sm:col-span-5 font-display text-2xl sm:text-4xl">
+              {s.title}
+            </span>
+            <span className="col-span-12 sm:col-span-5 sm:col-start-7 text-sm text-white/55 leading-relaxed">
+              {s.desc}
+              <span className="mt-2 block text-white/35">
+                {s.bullets.join(" · ")}
+              </span>
+            </span>
+            <span className="hidden sm:grid col-span-1 justify-items-end">
+              <span className="grid h-11 w-11 place-items-center rounded-full border border-white/20 transition-colors group-hover:bg-white group-hover:text-black">
+                <Arrow className="h-4 w-4" />
+              </span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Home() {
   return (
     <>
       <Seo path="/" />
+
       {/* HERO */}
       <section
         id="top"
-        className="relative min-h-screen flex items-center overflow-hidden"
+        className="relative h-[100svh] min-h-[620px] flex items-end overflow-hidden"
       >
         <div className="absolute inset-0 z-0 overflow-hidden">
           <iframe
@@ -407,218 +676,236 @@ function Home() {
           />
         </div>
 
-        <div className="absolute inset-0 z-10 bg-gradient-to-r from-black/75 via-black/45 to-black/10" />
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-black via-black/40 to-black/30" />
 
-        <Section className="relative z-20 py-16 sm:py-24 !max-w-none !mx-0">
+        <Section className="relative z-20 w-full pb-14 sm:pb-20">
           <motion.div
-            className="max-w-3xl text-center sm:text-left px-6 sm:pl-12 mt-12 sm:mt-20"
-            initial={{ opacity: 0, y: 26 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
           >
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[1.02]">
-              Timeless Photography
-              <span className="block"> & Cinematic Films.</span>
-            </h1>
+            <Eyebrow>Photo &amp; Film Studio · Paphos, Cyprus</Eyebrow>
 
-            <p className="mt-6 text-base sm:text-lg text-white/80 max-w-xl">
-              A visual storytelling studio for brands, people, and beautiful
-              spaces — built for modern web and social.
-            </p>
+            <RevealText
+              as="h1"
+              onMount
+              delay={0.25}
+              text="Timeless photography & cinematic films."
+              className="mt-6 font-display text-[13vw] sm:text-7xl lg:text-[7.5rem] leading-[0.95] max-w-6xl"
+            />
 
-            <div className="mt-10 flex flex-wrap justify-center sm:justify-start gap-3">
-              <a
-                href="#contact"
-                className="px-5 py-3 rounded-full bg-white text-black text-sm hover:bg-gray-200 transition"
-              >
-                Check availability
-              </a>
-              <Link
-                to="/portfolio"
-                className="px-5 py-3 rounded-full border border-white/25 text-white text-sm hover:bg-white/10 transition"
-              >
-                View portfolio
-              </Link>
+            <div className="mt-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
+              <p className="text-base sm:text-lg text-white/70 max-w-md">
+                A visual storytelling studio for brands, people, and beautiful
+                spaces — built for modern web and social.
+              </p>
+
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="#contact"
+                  className="group inline-flex items-center gap-2 pl-6 pr-5 py-3.5 rounded-full bg-white text-black text-sm font-medium hover:bg-accent transition-colors"
+                >
+                  Check availability
+                  <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+                <Link
+                  to="/portfolio"
+                  className="inline-flex items-center px-6 py-3.5 rounded-full border border-white/25 text-white text-sm hover:bg-white/10 backdrop-blur transition"
+                >
+                  View portfolio
+                </Link>
+              </div>
             </div>
           </motion.div>
         </Section>
       </section>
 
-      {/* SERVICES */}
-      <Section id="services" className="py-16">
-        <h2 className="sr-only">Services</h2>
+      <Marquee />
 
-        <motion.div {...fadeUp}>
-          <Heading
-            eyebrow="What we do"
-            title="Photography & Videography — built to perform"
-            subtitle="Clean visuals, calm direction, and deliverables designed for web and social."
+      {/* SELECTED WORK */}
+      <Section id="work" className="py-24 sm:py-32">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12">
+          <motion.div {...fadeUp}>
+            <Eyebrow>Selected work</Eyebrow>
+            <RevealText text="Stories told in light and motion." className="mt-5 font-display text-4xl sm:text-6xl leading-[1.02] max-w-2xl" />
+          </motion.div>
+          <Link
+            to="/portfolio"
+            className="group inline-flex items-center gap-2 text-sm text-white/70 hover:text-white"
+          >
+            Full portfolio
+            <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
+
+        <div className="grid gap-4 sm:gap-5 md:grid-cols-6 md:auto-rows-[260px]">
+          <WorkTile
+            className="md:col-span-3 md:row-span-2 h-[420px] md:h-auto"
+            to="/photography#people"
+            image="ROB09388"
+            kicker="People"
+            label="Families & portraits"
           />
-        </motion.div>
-
-        <motion.div
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.12 } },
-          }}
-        >
-          {SERVICES.map((s, i) => (
-            <motion.div
-              key={i}
-              variants={{
-                hidden: { opacity: 0, y: 26 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              whileHover={{ y: -4, scale: 1.01 }}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/[0.07] transition"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <h3 className="font-display text-xl tracking-tight leading-tight">
-                  {s.title}
-                </h3>
-                <span className="ml-auto text-[11px] rounded-full bg-white/10 border border-white/10 px-2 py-1 text-white/80">
-                  {s.tag}
-                </span>
-              </div>
-
-              <p className="text-sm text-white/70 mb-4">{s.desc}</p>
-
-              <ul className="space-y-2 text-sm text-white/80">
-                {s.bullets.map((b, j) => (
-                  <li key={j} className="flex items-start gap-2">
-                    <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-white/60" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-              {s.link ? (
-                <Link
-                  to={s.link}
-                  className="mt-5 inline-block text-sm text-white/80 underline underline-offset-4 hover:text-white"
-                >
-                  Learn more →
-                </Link>
-              ) : null}
-            </motion.div>
-          ))}
-        </motion.div>
+          <WorkTile
+            className="md:col-span-3 h-[260px] md:h-auto"
+            to="/photography#spaces"
+            image="lchateau-drone-02"
+            kicker="Spaces"
+            label="Villas & venues from above"
+          />
+          <WorkTile
+            className="md:col-span-3 h-[260px] md:h-auto"
+            to="/photography#objects"
+            image="ROB06102"
+            kicker="Objects"
+            label="Automotive"
+          />
+          <WorkTile
+            className="md:col-span-2 h-[260px] md:h-auto"
+            to="/photography#objects"
+            image="ROB01108"
+            position="center 88%"
+            kicker="Night series"
+            label="Classic cars"
+          />
+          <WorkTile
+            className="md:col-span-4 h-[260px] md:h-auto"
+            to="/portfolio"
+            image="lchateau-drone-01"
+            kicker="Film & aerial"
+            label="See the films"
+          />
+        </div>
       </Section>
 
-      {/* FAQ */}
-      <Section id="faq" className="py-16">
-        <motion.div {...fadeUp}>
-          <Heading eyebrow="Good to know" title="FAQs" />
+      {/* SERVICES */}
+      <Section id="services" className="pb-24 sm:pb-32">
+        <motion.div {...fadeUp} className="mb-12">
+          <Eyebrow>What we do</Eyebrow>
+          <RevealText text="Photography & film, built to perform." className="mt-5 font-display text-4xl sm:text-6xl leading-[1.02] max-w-3xl" />
         </motion.div>
 
-        <motion.div
-          className="grid md:grid-cols-2 gap-6 mt-6"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.1 } },
-          }}
-        >
-          {FAQ.map((f, i) => (
-            <motion.div
-              key={i}
-              variants={{
-                hidden: { opacity: 0, y: 22 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              transition={{ duration: 0.45, ease: "easeOut" }}
-              whileHover={{ y: -3, scale: 1.01 }}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6"
-            >
-              <h3 className="font-display text-xl tracking-tight">{f.q}</h3>
-              <p className="text-sm text-white/70 mt-2">{f.a}</p>
-            </motion.div>
-          ))}
-        </motion.div>
+        <ServicesList />
+      </Section>
+
+      {/* PROCESS */}
+      <section className="bg-white text-black">
+        <Section className="py-24 sm:py-32">
+          <motion.div {...fadeUp} className="mb-14">
+            <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-black/50">
+              <span className="h-1.5 w-1.5 rounded-full bg-black" />
+              How it works
+            </div>
+            <RevealText text="Simple from first message to final file." className="mt-5 font-display text-4xl sm:text-6xl leading-[1.02] max-w-3xl" />
+          </motion.div>
+
+          <div className="grid gap-px bg-black/10 sm:grid-cols-2 lg:grid-cols-4 rounded-3xl overflow-hidden">
+            {PROCESS.map((p, i) => (
+              <motion.div
+                key={p.title}
+                {...fadeUp}
+                className="bg-white p-8 sm:p-10"
+              >
+                <div className="text-sm text-black/40 tabular-nums">
+                  {String(i + 1).padStart(2, "0")}
+                </div>
+                <h3 className="mt-10 font-display text-3xl">{p.title}</h3>
+                <p className="mt-3 text-sm text-black/60 leading-relaxed">
+                  {p.text}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </Section>
+      </section>
+
+      {/* FAQ */}
+      <Section id="faq" className="py-24 sm:py-32">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <motion.div {...fadeUp} className="lg:col-span-5">
+            <Eyebrow>Good to know</Eyebrow>
+            <RevealText text="Questions, answered." className="mt-5 font-display text-4xl sm:text-6xl leading-[1.02]" />
+            <p className="mt-5 text-white/55 max-w-sm">
+              Anything else? Send a message and I’ll get back to you.
+            </p>
+          </motion.div>
+
+          <div className="lg:col-span-7 border-t border-white/10">
+            {FAQ.map((f) => (
+              <details
+                key={f.q}
+                className="group border-b border-white/10 py-6 [&_summary::-webkit-details-marker]:hidden"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6">
+                  <h3 className="font-display text-xl sm:text-2xl">{f.q}</h3>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/20 text-lg transition-transform duration-300 group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-4 pr-14 text-white/60 leading-relaxed">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </Section>
 
       {/* CONTACT */}
-      <div className="bg-white text-black border-y border-gray-200">
-        <Section id="contact" className="py-16">
-          <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.45 }}
-            transition={{ duration: 0.65, ease: "easeOut" }}
-          >
-            <div className="text-center max-w-3xl mx-auto mb-10">
-              <div className="mb-3 inline-flex items-center rounded-full border border-black/10 bg-black/[0.03] px-3 py-1 text-[11px] font-semibold tracking-wide text-black">
-                Let’s talk
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-[1.05]">
-                Check availability
-              </h2>
-              <p className="mt-4 text-sm sm:text-base text-black/70">
+      <Section id="contact" className="pb-24 sm:pb-32 scroll-mt-24">
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 sm:p-12 lg:p-16">
+          <div className="pointer-events-none absolute -top-40 -right-40 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
+          <div className="relative grid gap-12 lg:grid-cols-12">
+            <motion.div {...fadeUp} className="lg:col-span-5">
+              <Eyebrow>Let’s talk</Eyebrow>
+              <RevealText text="Check availability." className="mt-5 font-display text-4xl sm:text-6xl leading-[1.02]" />
+              <p className="mt-5 text-white/60 max-w-sm">
                 Tell me a little about your project and preferred date(s). I’ll
                 reply with a tailored quote.
               </p>
-            </div>
-          </motion.div>
 
-          <motion.div
-            className="grid lg:grid-cols-2 gap-6 mt-6"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={{
-              hidden: {},
-              visible: { transition: { staggerChildren: 0.12 } },
-            }}
-          >
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 22 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              whileHover={{ y: -4, scale: 1.01 }}
-              className="rounded-2xl border border-black/10 bg-black text-white shadow-[0_12px_40px_rgba(0,0,0,0.22)] p-6"
-            >
+              <dl className="mt-10 space-y-5 text-sm">
+                <div>
+                  <dt className="text-white/40 text-[11px] uppercase tracking-[0.22em]">
+                    Email
+                  </dt>
+                  <dd className="mt-1">
+                    <a
+                      className="text-lg hover:text-accent transition-colors"
+                      href="mailto:info@voithobyrgh.com"
+                    >
+                      info@voithobyrgh.com
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-white/40 text-[11px] uppercase tracking-[0.22em]">
+                    Based in
+                  </dt>
+                  <dd className="mt-1 text-lg">Paphos, Cyprus — island-wide</dd>
+                </div>
+                <div>
+                  <dt className="text-white/40 text-[11px] uppercase tracking-[0.22em]">
+                    Follow
+                  </dt>
+                  <dd className="mt-1">
+                    <a
+                      className="text-lg hover:text-accent transition-colors"
+                      href="https://instagram.com/voithobyrgh"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      @voithobyrgh
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+            </motion.div>
+
+            <motion.div {...fadeUp} className="lg:col-span-7">
               <ContactForm />
             </motion.div>
-
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 22 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              whileHover={{ y: -3, scale: 1.01 }}
-              className="rounded-2xl border border-black/10 bg-black text-white shadow-[0_12px_40px_rgba(0,0,0,0.22)] p-6 space-y-4 text-sm"
-            >
-              <div className="font-display text-2xl tracking-tight">
-                VoithóByRGH
-              </div>
-              <div>📍 Paphos, Cyprus</div>
-              <div>
-                ✉️{" "}
-                <a className="hover:underline" href="mailto:info@voithobyrgh.com">
-                  info@voithobyrgh.com
-                </a>
-              </div>
-              <a
-                className="underline"
-                href="https://instagram.com/voithobyrgh"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Instagram
-              </a>
-            </motion.div>
-          </motion.div>
-        </Section>
-      </div>
+          </div>
+        </div>
+      </Section>
     </>
   );
 }
@@ -734,14 +1021,14 @@ function Portfolio() {
                 to={`/photography#${s.id}`}
                 className="group block rounded-2xl overflow-hidden border border-white/10 bg-white/5 hover:bg-white/[0.07] transition"
               >
-                <div className="aspect-[4/5] overflow-hidden">
+                <RevealImage className="aspect-[4/5] overflow-hidden">
                   <img
                     src={s.cover}
                     alt={s.alt}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                   />
-                </div>
+                </RevealImage>
                 <div className="p-5">
                   <h3 className="font-display text-2xl tracking-tight">
                     {s.title}
@@ -830,8 +1117,8 @@ function ContactForm() {
   };
 
   const field =
-    "w-full border border-white/15 bg-white text-black rounded-lg px-3 py-2";
-  const label = "block text-xs text-white/60 mb-1";
+    "w-full rounded-xl border border-white/15 bg-black/30 text-white placeholder-white/30 px-4 py-3 outline-none transition focus:border-white/60 focus:bg-black/50 [color-scheme:dark] [&>option]:bg-black";
+  const label = "block text-[11px] uppercase tracking-[0.18em] text-white/50 mb-2";
 
   if (status === "sent") {
     return (
@@ -959,7 +1246,7 @@ function ContactForm() {
       ) : null}
 
       <button
-        className="w-full px-4 py-2 rounded-lg bg-white text-black text-sm hover:bg-gray-200 disabled:opacity-60"
+        className="w-full px-6 py-4 rounded-full bg-white text-black text-sm font-medium hover:bg-accent transition-colors disabled:opacity-60"
         type="submit"
         disabled={status === "sending"}
       >
@@ -1006,22 +1293,12 @@ export default function App() {
   return (
     <HelmetProvider>
       <BrowserRouter>
-        <ScrollToHash />
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/photography" element={<Photography />} />
-            <Route path="/portfolio" element={<Portfolio />} />
-            {SERVICE_PAGES.map((sp) => (
-              <Route
-                key={sp.slug}
-                path={`/${sp.slug}`}
-                element={<ServicePage slug={sp.slug} />}
-              />
-            ))}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Layout>
+        <MotionConfig reducedMotion="user">
+          <ScrollToHash />
+          <Layout>
+            <AnimatedRoutes />
+          </Layout>
+        </MotionConfig>
       </BrowserRouter>
     </HelmetProvider>
   );
