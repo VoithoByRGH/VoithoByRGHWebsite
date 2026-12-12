@@ -27,7 +27,7 @@
   "scripts": {
     "prebuild": "node -e \"console.log('ESLINT',require('eslint/package.json').version)\"",
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "react-scripts build && node scripts/prerender.cjs",
     "test": "react-scripts test --env=jsdom",
     "eject": "react-scripts eject"
   },
