@@ -63,8 +63,8 @@ const PEOPLE_IMAGES = [
 ];
 
 const SPACES_IMAGES = [
-  "/photos/spaces/lchateau-drone-01.png",
-  "/photos/spaces/lchateau-drone-02.png",
+  "/photos/spaces/lchateau-drone-01.jpg",
+  "/photos/spaces/lchateau-drone-02.jpg",
 ];
 
 const PHOTO_SECTIONS = [

@@ -6,3 +6,10 @@
   NODE_VERSION = "18"
   NETLIFY_USE_PNPM = "true"
   NETLIFY_USE_YARN = "false"
+
+# Single-page app: serve index.html for every route (e.g. /photography)
+# so direct visits and refreshes don't 404. Real files still take priority.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
