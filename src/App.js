@@ -15,6 +15,8 @@ import SnowOverlay from "./components/SnowOverlay";
 import Seo from "./components/Seo";
 import Photography from "./pages/Photography";
 import ServicePage from "./pages/ServicePage";
+import ProjectPage, { ProjectCard } from "./pages/ProjectPage";
+import PROJECTS from "./data/projects.json";
 import SERVICE_PAGES from "./data/services.json";
 import { IMAGES } from "./data/images";
 import { RevealImage, RevealText } from "./components/motion";
@@ -157,6 +159,22 @@ const PROCESS = [
   },
 ];
 
+/* About section. Add your first name and a portrait to personalise it:
+   name: "Rob" shows the heading "Hi, I'm Rob."; portrait is a path to a
+   photo in /public (e.g. "/photos/about/portrait.jpg"). Until a portrait is
+   added, the section shows the studio facts instead. */
+const ABOUT = {
+  name: null,
+  portrait: null,
+};
+
+const ABOUT_FACTS = [
+  { label: "Based in", value: "Paphos, Cyprus" },
+  { label: "Working", value: "Island-wide & travel" },
+  { label: "Shooting", value: "Photo, drone & film" },
+  { label: "Delivery", value: "Real estate in 2–3 days, promos in 7–10" },
+];
+
 const FAQ = [
   {
     q: "Where are you based?",
@@ -270,6 +288,13 @@ function AnimatedRoutes() {
               element={<ServicePage slug={sp.slug} />}
             />
           ))}
+          {PROJECTS.map((p) => (
+            <Route
+              key={p.slug}
+              path={`/work/${p.slug}`}
+              element={<ProjectPage slug={p.slug} />}
+            />
+          ))}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.div>
@@ -306,6 +331,7 @@ function Layout({ children }) {
       { type: "route", to: "/photography", label: "Photography" },
       { type: "route", to: "/portfolio", label: "Portfolio" },
       { type: "anchor", hash: "#services", label: "Services" },
+      { type: "anchor", hash: "#about", label: "About" },
       { type: "anchor", hash: "#faq", label: "FAQ" },
     ],
     []
@@ -346,7 +372,7 @@ function Layout({ children }) {
           </Link>
 
           {/* Desktop */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-8">
             {navItems.map((item) =>
               item.type === "route" ? (
                 <NavLink
@@ -385,7 +411,7 @@ function Layout({ children }) {
           {/* Mobile toggle */}
           <button
             type="button"
-            className="md:hidden relative z-50 flex flex-col justify-between w-7 h-5"
+            className="lg:hidden relative z-50 flex flex-col justify-between w-7 h-5"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
@@ -411,7 +437,7 @@ function Layout({ children }) {
 
       {/* Mobile menu — full screen */}
       <div
-        className={`md:hidden fixed inset-0 z-30 bg-black/95 backdrop-blur-xl transition-[opacity,visibility] duration-300 ${
+        className={`lg:hidden fixed inset-0 z-30 bg-black/95 backdrop-blur-xl transition-[opacity,visibility] duration-300 ${
           menuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
         }`}
         aria-hidden={!menuOpen}
@@ -515,6 +541,15 @@ function Layout({ children }) {
                   <Link to="/portfolio" className="hover:text-white">
                     Portfolio
                   </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleAnchor("#about")}
+                    className="hover:text-white"
+                  >
+                    About
+                  </button>
                 </li>
                 <li>
                   <button
@@ -748,21 +783,21 @@ function Home() {
           />
           <WorkTile
             className="md:col-span-3 h-[260px] md:h-auto"
-            to="/photography#spaces"
+            to="/work/lchateau-villa-drone-photography"
             image="lchateau-drone-02"
             kicker="Spaces"
             label="Villas & venues from above"
           />
           <WorkTile
             className="md:col-span-3 h-[260px] md:h-auto"
-            to="/photography#objects"
+            to="/work/ferrari-seafront-car-photography"
             image="ROB06102"
             kicker="Objects"
             label="Automotive"
           />
           <WorkTile
             className="md:col-span-2 h-[260px] md:h-auto"
-            to="/photography#objects"
+            to="/work/classic-car-night-photography"
             image="ROB01108"
             position="center 88%"
             kicker="Night series"
@@ -818,6 +853,81 @@ function Home() {
           </div>
         </Section>
       </section>
+
+      {/* ABOUT */}
+      <Section id="about" className="py-24 sm:py-32">
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <motion.div {...fadeUp}>
+              <Eyebrow>About</Eyebrow>
+            </motion.div>
+            <RevealText
+              text={
+                ABOUT.name
+                  ? `Hi, I’m ${ABOUT.name}.`
+                  : "The person behind the camera."
+              }
+              className="mt-5 font-display text-4xl sm:text-6xl leading-[1.02]"
+            />
+            <motion.div
+              {...fadeUp}
+              className="mt-8 space-y-5 text-white/65 leading-relaxed max-w-xl"
+            >
+              <p>
+                VoithóByRGH is my photo and film studio in Paphos. When you
+                book, you work with me directly, from the first message and
+                the shot plan to the shoot itself and the final files.
+              </p>
+              <p>
+                I shoot people, places and things: family sessions and
+                portraits, villas and venues from the air, cars, and short
+                promo films for brands and artists. Different subjects, same
+                approach: calm direction, natural moments and a clean,
+                cinematic finish.
+              </p>
+            </motion.div>
+            <motion.div {...fadeUp} className="mt-8">
+              <Link
+                to="/portfolio"
+                className="group inline-flex items-center gap-2 text-sm text-white/80 hover:text-white"
+              >
+                See the work
+                <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </motion.div>
+          </div>
+
+          <motion.div {...fadeUp} className="lg:col-span-5">
+            {ABOUT.portrait ? (
+              <RevealImage className="aspect-[4/5] overflow-hidden rounded-3xl">
+                <img
+                  src={ABOUT.portrait}
+                  alt={
+                    ABOUT.name
+                      ? `${ABOUT.name}, photographer and filmmaker at VoithóByRGH`
+                      : "Photographer and filmmaker at VoithóByRGH"
+                  }
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </RevealImage>
+            ) : (
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10">
+                {ABOUT_FACTS.map((f) => (
+                  <div key={f.label} className="bg-black p-6 sm:p-8">
+                    <dt className="text-[11px] uppercase tracking-[0.22em] text-white/40">
+                      {f.label}
+                    </dt>
+                    <dd className="mt-3 font-display text-lg sm:text-xl leading-snug">
+                      {f.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </motion.div>
+        </div>
+      </Section>
 
       {/* FAQ */}
       <Section id="faq" className="py-24 sm:py-32">
@@ -991,6 +1101,20 @@ function Portfolio() {
             <p className="text-white/70 mt-2">{FEATURED_FILM.description}</p>
           </div>
         </motion.div>
+
+        {/* Projects */}
+        <motion.div {...fadeUp} className="mt-20">
+          <Heading
+            eyebrow="Projects"
+            title="Recent projects"
+            subtitle="The story behind each shoot: what it was for, how it was made and what was delivered."
+          />
+        </motion.div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {PROJECTS.map((p) => (
+            <ProjectCard key={p.slug} project={p} />
+          ))}
+        </div>
 
         {/* Photography sets */}
         <motion.div {...fadeUp} className="mt-20">

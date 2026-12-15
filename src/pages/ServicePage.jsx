@@ -8,6 +8,8 @@ import Seo from "../components/Seo";
 import SERVICES from "../data/services.json";
 import { IMAGES } from "../data/images";
 import { RevealImage, RevealText } from "../components/motion";
+import PROJECTS from "../data/projects.json";
+import { ProjectCard } from "./ProjectPage";
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -31,6 +33,7 @@ export const SERVICE_BY_SLUG = Object.fromEntries(
 export default function ServicePage({ slug }) {
   const s = SERVICE_BY_SLUG[slug];
   const gallery = (s.gallery || []).map((n) => IMAGES[n]).filter(Boolean);
+  const projects = PROJECTS.filter((p) => p.service === s.slug);
   const related = (s.related || [])
     .map((r) => SERVICE_BY_SLUG[r])
     .filter(Boolean);
@@ -188,6 +191,23 @@ export default function ServicePage({ slug }) {
             >
               See the full photography gallery →
             </Link>
+          </div>
+        </Wrap>
+      ) : null}
+
+      {/* PROJECT WRITE-UPS */}
+      {projects.length ? (
+        <Wrap className="pb-16">
+          <motion.h2
+            {...fadeUp}
+            className="font-display text-3xl sm:text-4xl tracking-tight mb-8"
+          >
+            Projects
+          </motion.h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((p) => (
+              <ProjectCard key={p.slug} project={p} />
+            ))}
           </div>
         </Wrap>
       ) : null}

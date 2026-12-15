@@ -1,0 +1,174 @@
+[
+  {
+    "slug": "lchateau-villa-drone-photography",
+    "title": "L'Chateau Villa Drone Photography · VoithóByRGH",
+    "description": "Aerial photography of the L'Chateau villa: a top-down view of the pool, gardens and courtyard, and a wide shot of the villa against the surrounding hills.",
+    "ogImage": "/photos/spaces/lchateau-drone-02.jpg",
+    "eyebrow": "Drone & Aerial · Villa",
+    "h1": "L'Chateau — a villa from above",
+    "cover": "lchateau-drone-02",
+    "service": "drone-photography-cyprus",
+    "details": [
+      {
+        "label": "Project",
+        "value": "Villa aerials"
+      },
+      {
+        "label": "Service",
+        "value": "Drone photography"
+      },
+      {
+        "label": "Delivered",
+        "value": "Edited aerial photos"
+      }
+    ],
+    "intro": "Some places only make sense from above. This set shows L'Chateau the way a guest never sees it from the ground: the whole layout at once, and the villa sitting in its landscape.",
+    "story": [
+      "The top-down frame maps the property in a single image: the pool, the gardens and the courtyard, and how they connect. It answers the questions people have before they visit, without a word of copy.",
+      "The wider angle does a different job. It pulls back to place the villa against the rolling hills around it, giving the setting, the privacy and the scale that a listing or venue page needs."
+    ],
+    "images": [
+      "lchateau-drone-01",
+      "lchateau-drone-02"
+    ]
+  },
+  {
+    "slug": "ferrari-seafront-car-photography",
+    "title": "Ferrari Car Photography on the Seafront · VoithóByRGH",
+    "description": "A daylight automotive shoot of a grey Ferrari supercar: palm-lined seafront and town hall backdrops, front three-quarter angles and close-up detail shots.",
+    "ogImage": "/og/automotive.jpg",
+    "eyebrow": "Automotive",
+    "h1": "Grey Ferrari on the seafront",
+    "cover": "ROB06102",
+    "service": "car-photography-cyprus",
+    "details": [
+      {
+        "label": "Project",
+        "value": "Supercar shoot"
+      },
+      {
+        "label": "Service",
+        "value": "Car photography"
+      },
+      {
+        "label": "Delivered",
+        "value": "Curated edited set"
+      }
+    ],
+    "intro": "A daylight set that puts the car in its environment first, then moves in close for the details that make it a Ferrari.",
+    "story": [
+      "The wide frames use the location: a palm-lined seafront promenade and a street by the town hall, so the car reads as part of a place rather than a cut-out.",
+      "A front three-quarter angle under the palms shows the shape, and a tight close-up on the bonnet vents and headlight picks out the design detail. Together they make a set that works as a hero image, a gallery and a social post."
+    ],
+    "images": [
+      "ROB06102",
+      "ROB06081",
+      "ROB06089",
+      "ROB06101"
+    ]
+  },
+  {
+    "slug": "classic-car-night-photography",
+    "title": "Classic Car Night Photography · VoithóByRGH",
+    "description": "A night series of a classic hatchback: under a red-lit petrol station canopy, on a dirt road beneath a single streetlight, and low in the long grass.",
+    "ogImage": "/og/classic-night.jpg",
+    "eyebrow": "Automotive · Night series",
+    "h1": "A classic hatchback after dark",
+    "cover": "ROB01108",
+    "coverPosition": "center 92%",
+    "service": "car-photography-cyprus",
+    "details": [
+      {
+        "label": "Project",
+        "value": "Night series"
+      },
+      {
+        "label": "Service",
+        "value": "Car photography"
+      },
+      {
+        "label": "Delivered",
+        "value": "Curated edited set"
+      }
+    ],
+    "intro": "A night series built around the light at each location: moody, cinematic frames of a classic car that feel more like film stills than adverts.",
+    "story": [
+      "The petrol station gives a bright, graphic stage: the car sits under the canopy with its red neon edge glowing against the black sky.",
+      "Away from town, the mood turns quieter. On a dirt road, a single streetlight picks the car out of the dark, and a low angle in the long grass closes the set on the front end in detail."
+    ],
+    "images": [
+      "ROB01108",
+      "ROB01119",
+      "ROB01186",
+      "ROB01192"
+    ]
+  },
+  {
+    "slug": "pizel-dj-promo-film",
+    "title": "Pizel DJ Promo Film · VoithóByRGH",
+    "description": "A promo film for DJ Pizel, cut for Instagram, TikTok and Reels. Short-form promo video production by VoithóByRGH in Cyprus.",
+    "ogImage": "/og-image.jpg",
+    "eyebrow": "Promo film",
+    "h1": "Pizel DJ — promo film",
+    "logo": "/Pizellogo.png",
+    "service": "promo-videos-cyprus",
+    "details": [
+      {
+        "label": "Client",
+        "value": "Pizel"
+      },
+      {
+        "label": "Service",
+        "value": "Promo video"
+      },
+      {
+        "label": "Made for",
+        "value": "Instagram, TikTok & Reels"
+      }
+    ],
+    "intro": "A promo film featuring DJ Pizel, made to be posted: built for the vertical feeds where a DJ's audience actually watches.",
+    "story": [
+      "Promo work for artists has one job: stop the scroll and make people want to be in the room. The edit is cut to the music and paced for social, so it works on Instagram, TikTok and Reels."
+    ],
+    "video": {
+      "title": "Pizel DJ — Promo",
+      "embedUrl": "https://player.vimeo.com/video/1123116001?title=0&byline=0&portrait=0&playsinline=1"
+    },
+    "images": []
+  },
+  {
+    "slug": "festive-family-photo-session",
+    "title": "Festive Family Photo Session · VoithóByRGH",
+    "description": "An evening family photo session among festive lights: a mother and her baby son by a lit Christmas tree, wonder at the lights, and lamp-lit street portraits.",
+    "ogImage": "/og/festive-family.jpg",
+    "eyebrow": "Family & Portraits",
+    "h1": "A family session among the festive lights",
+    "cover": "ROB00675",
+    "coverPosition": "center 35%",
+    "service": "family-portrait-photographer-paphos",
+    "details": [
+      {
+        "label": "Project",
+        "value": "Family session"
+      },
+      {
+        "label": "Service",
+        "value": "Family portraits"
+      },
+      {
+        "label": "Delivered",
+        "value": "Edited gallery"
+      }
+    ],
+    "intro": "An evening session timed for the festive lights, with relaxed direction so the photos are about the people, not the posing.",
+    "story": [
+      "A mother and her baby son in front of a lit Christmas tree: warm, close and simple, with the lights turned into a soft glow behind them.",
+      "The best frames are often the ones in between. A toddler gazing up at the lights, and a mother crouched with her little one on a lamp-lit street, are the photos that feel like the evening itself."
+    ],
+    "images": [
+      "ROB00675",
+      "ROB00688",
+      "ROB00664"
+    ]
+  }
+]

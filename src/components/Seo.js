@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import PAGES from "../data/pages.json";
 import SERVICES from "../data/services.json";
+import PROJECTS from "../data/projects.json";
 
 export const SITE = "https://voithobyrgh.com";
 
@@ -11,6 +12,7 @@ export const SITE = "https://voithobyrgh.com";
 const META = Object.fromEntries([
   ...PAGES.map((p) => [p.path, p]),
   ...SERVICES.map((s) => [`/${s.slug}`, s]),
+  ...PROJECTS.map((p) => [`/work/${p.slug}`, p]),
 ]);
 
 /**
