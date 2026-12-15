@@ -930,37 +930,42 @@ function Home() {
       </Section>
 
       {/* FAQ */}
-      <Section id="faq" className="py-24 sm:py-32">
+      <section id="faq" className="bg-white text-black">
+      <Section className="py-24 sm:py-32">
         <div className="grid gap-12 lg:grid-cols-12">
           <motion.div {...fadeUp} className="lg:col-span-5">
-            <Eyebrow>Good to know</Eyebrow>
+            <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-black/50">
+              <span className="h-1.5 w-1.5 rounded-full bg-black" />
+              Good to know
+            </div>
             <RevealText text="Questions, answered." className="mt-5 font-display text-4xl sm:text-6xl leading-[1.02]" />
-            <p className="mt-5 text-white/55 max-w-sm">
+            <p className="mt-5 text-black/60 max-w-sm">
               Anything else? Send a message and I’ll get back to you.
             </p>
           </motion.div>
 
-          <div className="lg:col-span-7 border-t border-white/10">
+          <div className="lg:col-span-7 border-t border-black/10">
             {FAQ.map((f) => (
               <details
                 key={f.q}
-                className="group border-b border-white/10 py-6 [&_summary::-webkit-details-marker]:hidden"
+                className="group border-b border-black/10 py-6 [&_summary::-webkit-details-marker]:hidden"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6">
                   <h3 className="font-display text-xl sm:text-2xl">{f.q}</h3>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/20 text-lg transition-transform duration-300 group-open:rotate-45">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-black/20 text-lg transition-transform duration-300 group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mt-4 pr-14 text-white/60 leading-relaxed">{f.a}</p>
+                <p className="mt-4 pr-14 text-black/60 leading-relaxed">{f.a}</p>
               </details>
             ))}
           </div>
         </div>
       </Section>
+      </section>
 
       {/* CONTACT */}
-      <Section id="contact" className="pb-24 sm:pb-32 scroll-mt-24">
+      <Section id="contact" className="py-24 sm:py-32 scroll-mt-24">
         <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 sm:p-12 lg:p-16">
           <div className="pointer-events-none absolute -top-40 -right-40 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
           <div className="relative grid gap-12 lg:grid-cols-12">
