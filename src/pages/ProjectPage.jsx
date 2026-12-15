@@ -271,7 +271,7 @@ export default function ProjectPage({ slug }) {
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
-                to="/#contact"
+                to={`/?service=${p.service}#contact`}
                 className="group inline-flex items-center gap-2 pl-6 pr-5 py-3.5 rounded-full bg-white text-black text-sm font-medium hover:bg-accent transition-colors"
               >
                 Check availability

@@ -86,7 +86,7 @@ export default function ServicePage({ slug }) {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to="/#contact"
+                to={`/?service=${s.slug}#contact`}
                 className="px-5 py-3 rounded-full bg-white text-black text-sm hover:bg-gray-200 transition"
               >
                 Check availability
@@ -250,7 +250,7 @@ export default function ServicePage({ slug }) {
             availability and a tailored quote.
           </p>
           <Link
-            to="/#contact"
+            to={`/?service=${s.slug}#contact`}
             className="mt-8 inline-block px-6 py-3 rounded-full bg-black text-white text-sm hover:bg-gray-800 transition"
           >
             Check availability

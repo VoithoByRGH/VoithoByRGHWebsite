@@ -23,6 +23,64 @@ import { RevealImage, RevealText } from "./components/motion";
 import objectsCover from "./assets/objects/ROB06102.jpg";
 
 /* ========== Shared UI ========== */
+/** Phone-only "Check availability" bar: appears once the visitor has
+ * scrolled past the first screen, and steps aside when the enquiry form or
+ * the footer is on screen so it never covers them. */
+function MobileCta({ hidden, onClick }) {
+  const [show, setShow] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const past = window.scrollY > vh * 0.8;
+      const contact = document.getElementById("contact");
+      const footer = document.querySelector("footer");
+      const onScreen = (el) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.top < vh && r.bottom > 0;
+      };
+      setShow(past && !onScreen(contact) && !onScreen(footer));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [pathname]);
+
+  return (
+    <AnimatePresence>
+      {show && !hidden ? (
+        <motion.div
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 100, opacity: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:hidden pointer-events-none"
+        >
+          <button
+            type="button"
+            onClick={onClick}
+            className="pointer-events-auto flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-4 text-sm font-medium text-black shadow-[0_10px_40px_rgba(0,0,0,0.5)] hover:bg-accent transition-colors"
+          >
+            Check availability <Arrow className="h-4 w-4" />
+          </button>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
 function Section({ id, children, className = "" }) {
   return (
     <section
@@ -490,6 +548,8 @@ function Layout({ children }) {
 
       {/* Pages other than home start below the fixed header */}
       <div className={isHome ? "" : "pt-[72px]"}>{children}</div>
+
+      <MobileCta hidden={menuOpen} onClick={() => handleAnchor("#contact")} />
 
       <footer className="relative border-t border-white/10 mt-10">
         <Section className="py-16 sm:py-20">
@@ -1208,17 +1268,33 @@ function Portfolio() {
 
 /* ========== Contact Form ========== */
 const SERVICE_OPTIONS = [
-  "Photography — People",
-  "Photography — Spaces",
-  "Photography — Objects / Automotive",
-  "Aerial / Drone",
-  "Real Estate",
-  "Construction Updates",
-  "Local Business Promo",
+  "Family & portraits",
+  "Real estate & villas",
+  "Drone photo & video",
+  "Car photography",
+  "Promo video / film",
+  "Products & objects",
+  "Construction updates",
   "Something else",
 ];
 
+/** Service page slug -> enquiry form option, so "Check availability" on a
+ * service or project page arrives with the right service already chosen. */
+const SERVICE_FROM_SLUG = {
+  "family-portrait-photographer-paphos": "Family & portraits",
+  "real-estate-photography-paphos": "Real estate & villas",
+  "drone-photography-cyprus": "Drone photo & video",
+  "car-photography-cyprus": "Car photography",
+  "promo-videos-cyprus": "Promo video / film",
+};
+
 function ContactForm() {
+  const { search } = useLocation();
+  const [service, setService] = useState("");
+  useEffect(() => {
+    const slug = new URLSearchParams(search).get("service");
+    if (slug && SERVICE_FROM_SLUG[slug]) setService(SERVICE_FROM_SLUG[slug]);
+  }, [search]);
   // idle | sending | sent | error
   const [status, setStatus] = useState("idle");
 
@@ -1239,6 +1315,7 @@ function ContactForm() {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       form.reset();
+      setService("");
       setStatus("sent");
     } catch (err) {
       setStatus("error");
@@ -1316,7 +1393,8 @@ function ContactForm() {
           id="enq-service"
           name="service"
           className={field}
-          defaultValue=""
+          value={service}
+          onChange={(e) => setService(e.target.value)}
           required
         >
           <option value="" disabled>
@@ -1352,15 +1430,14 @@ function ContactForm() {
 
       <div>
         <label htmlFor="enq-message" className={label}>
-          Tell me about your project
+          Anything else? (optional)
         </label>
         <textarea
           id="enq-message"
           name="message"
           className={field}
           rows={4}
-          placeholder="What you’re creating, where it will be used, and the feel you’re after…"
-          required
+          placeholder="A line or two is plenty: what it’s for, where, and the feel you’re after."
         />
       </div>
 

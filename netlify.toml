@@ -7,6 +7,15 @@
   NETLIFY_USE_PNPM = "true"
   NETLIFY_USE_YARN = "false"
 
+# The Netlify address (voithobyrghv2.netlify.app) serves the same pages as
+# voithobyrgh.com; send it to the real domain so Google sees one copy only.
+# Deploy previews use other hostnames and are unaffected.
+[[redirects]]
+  from = "https://voithobyrghv2.netlify.app/*"
+  to = "https://voithobyrgh.com/:splat"
+  status = 301
+  force = true
+
 # Single-page app: serve index.html for every route (e.g. /photography)
 # so direct visits and refreshes don't 404. Real files still take priority.
 [[redirects]]
